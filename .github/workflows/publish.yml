@@ -25,7 +25,10 @@ jobs:
       HOMEBREW_NO_INSTALL_CLEANUP: 1
       HOMEBREW_NO_ENV_HINTS: 1
     steps:
+      # The branch as it is now, not the commit this run started on: a run that published meanwhile moved it
       - uses: actions/checkout@v4
+        with:
+          ref: main
 
       # Each artifact is bottles-<release>-<series>, one folder apiece
       - name: Collect the builds
@@ -74,4 +77,6 @@ jobs:
             exit 0
           fi
           git commit -m "Publish $(ls release | tr '\n' ' ')from run $GITHUB_RUN_ID"
-          git push
+          # A commit pushed by hand during this job goes under this one
+          git pull --rebase origin main
+          git push origin HEAD:main
