@@ -203,7 +203,7 @@ Then run every extension through `extension.yml` once more, which builds it for 
 
 ### Adding a macOS release
 
-Add a line to [`releases`](releases) with the runner GitHub offers for it. Then build each extension for it, naming the new release so the published bottles are left alone:
+Add a line at the end of [`releases`](releases) with the runner GitHub offers for it. The list goes from the oldest macOS to the newest: the publish job runs on the newest one built, because a newer macOS installs an older bottle and never the reverse. Then build each extension for it, naming the new release so the published bottles are left alone:
 
 ```bash
 gh workflow run extension.yml -R php-io-extensions/homebrew-tap -f extension=kqueue -f ref=v0.12.0 -f releases=tahoe

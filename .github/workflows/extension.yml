@@ -29,6 +29,7 @@ jobs:
     outputs:
       series: ${{ steps.read.outputs.series }}
       releases: ${{ steps.read.outputs.releases }}
+      newest: ${{ steps.read.outputs.newest }}
     steps:
       - uses: actions/checkout@v4
       - id: read
@@ -46,6 +47,13 @@ jobs:
             want[$1] { printf "%s{\"name\":\"%s\",\"runner\":\"%s\"}", (count++ ? "," : ""), $1, $2 }
           ' releases)"
           echo "releases=[$runners]" >> "$GITHUB_OUTPUT"
+          # releases lists the oldest macOS first, so the last one wanted is the newest one built
+          newest="$(awk -v wanted="$wanted" '
+            BEGIN { split(wanted, names, " "); for (i in names) want[names[i]] = 1 }
+            want[$1] { runner = $2 }
+            END { print runner }
+          ' releases)"
+          echo "newest=$newest" >> "$GITHUB_OUTPUT"
 
   build:
     name: ${{ matrix.release.name }} PHP ${{ matrix.series }}
@@ -84,7 +92,9 @@ jobs:
           if-no-files-found: error
 
   publish:
-    needs: build
+    needs: [plan, build]
     permissions:
       contents: write
     uses: ./.github/workflows/publish.yml
+    with:
+      runner: ${{ needs.plan.outputs.newest }}

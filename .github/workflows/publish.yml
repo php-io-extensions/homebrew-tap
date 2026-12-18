@@ -4,6 +4,11 @@ name: Publish
 
 on:
   workflow_call:
+    inputs:
+      runner:
+        description: The runner of the newest macOS release built. A newer macOS installs an older bottle, never the reverse
+        required: true
+        type: string
 
 # One at a time: each run starts from the formulae the run before it pushed
 concurrency:
@@ -12,7 +17,7 @@ concurrency:
 
 jobs:
   publish:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner }}
     permissions:
       contents: write
     env:
