@@ -1,0 +1,90 @@
+# Builds one extension's bottles for every macOS release and PHP series, then publishes them.
+# Started by a tag in the extension's repository (see extensions/tag-workflow.yml), or by hand.
+name: Extension
+run-name: ${{ github.event.client_payload.extension || inputs.extension }} ${{ github.event.client_payload.ref || inputs.ref }}
+
+on:
+  repository_dispatch:
+    types: [extension-tagged]
+  workflow_dispatch:
+    inputs:
+      extension:
+        description: Repository name under php-io-extensions, such as kqueue
+        required: true
+      ref:
+        description: Tag, branch or commit to build, such as v0.12.0
+        required: true
+      releases:
+        description: macOS releases to build for, separated by spaces, such as tahoe. Empty for all of them
+        required: false
+
+env:
+  EXTENSION: ${{ github.event.client_payload.extension || inputs.extension }}
+  REF: ${{ github.event.client_payload.ref || inputs.ref }}
+
+jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-24.04
+    outputs:
+      series: ${{ steps.read.outputs.series }}
+      releases: ${{ steps.read.outputs.releases }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: read
+        env:
+          RELEASES: ${{ inputs.releases }}
+        run: |
+          listed="$(awk '{ print $1 }' releases)"
+          for release in ${RELEASES:-$listed}; do
+            grep -qx "$release" <<< "$listed" || { echo "$release is not listed in releases" >&2; exit 1; }
+          done
+          echo "series=[$(awk '{ printf "%s\"%s\"", (NR > 1 ? "," : ""), $1 }' php-series)]" >> "$GITHUB_OUTPUT"
+          wanted="$(tr '\n' ' ' <<< "${RELEASES:-$listed}")"
+          runners="$(awk -v wanted="$wanted" '
+            BEGIN { split(wanted, names, " "); for (i in names) want[names[i]] = 1 }
+            want[$1] { printf "%s{\"name\":\"%s\",\"runner\":\"%s\"}", (count++ ? "," : ""), $1, $2 }
+          ' releases)"
+          echo "releases=[$runners]" >> "$GITHUB_OUTPUT"
+
+  build:
+    name: ${{ matrix.release.name }} PHP ${{ matrix.series }}
+    needs: plan
+    runs-on: ${{ matrix.release.runner }}
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ${{ fromJSON(needs.plan.outputs.releases) }}
+        series: ${{ fromJSON(needs.plan.outputs.series) }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check out the extension
+        uses: actions/checkout@v4
+        with:
+          repository: ${{ github.repository_owner }}/${{ env.EXTENSION }}
+          ref: ${{ env.REF }}
+          path: source
+          fetch-depth: 0
+
+      # Both formulae of the series: for the system PHP and for the thread-safe PHP
+      - name: Build, bottle and install from the bottles
+        env:
+          EXTENSION_SOURCE: ${{ github.workspace }}/source
+        run: ./extensions/build.sh "$EXTENSION" "${{ matrix.series }}"
+
+      - name: Run the extension's suite on both PHPs
+        run: ./extensions/test.sh "$GITHUB_WORKSPACE/source" "${{ matrix.series }}"
+
+      # dist/ is written only for a commit GitHub has, so a practice build uploads nothing and fails here
+      - uses: actions/upload-artifact@v4
+        with:
+          name: bottles-${{ matrix.release.name }}-${{ matrix.series }}
+          path: dist/
+          if-no-files-found: error
+
+  publish:
+    needs: build
+    permissions:
+      contents: write
+    uses: ./.github/workflows/publish.yml

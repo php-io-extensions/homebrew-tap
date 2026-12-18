@@ -1,0 +1,235 @@
+<div align="center" id="header">
+
+<h1>php-io-extensions/homebrew-tap</h1>
+
+<h3>The php-io-extensions as Homebrew bottles for macOS</h3>
+
+[![Releases](https://img.shields.io/badge/macOS-15_Sequoia_|_26_Tahoe-000000?style=flat-square&logo=apple&logoColor=white)](releases)
+[![CPUs](https://img.shields.io/badge/CPUs-Apple_silicon-blue?style=flat-square)](#what-is-published)
+[![PHP](https://img.shields.io/badge/PHP-8.4_|_8.5_|_8.6-777bb4?style=flat-square&logo=php&logoColor=white)](php-series)
+</div>
+
+Every php-io-extension is a C extension. [PIE](https://github.com/php/pie) installs one by compiling it on the machine it will run on, which means a compiler, the PHP headers and the library's development files on every machine, and another build for every update.
+
+This tap does that work once, ahead of time. Each extension is compiled for every supported macOS release and PHP, packed into a bottle, installed again from that bottle, and put through its own test suite there. What passes is published, so a Mac needs one line:
+
+```bash
+brew install php-io-extensions/tap/php8.4-[extension]
+```
+
+The module arrives built, with its `.ini` in place and enabled, and `brew upgrade` brings new versions.
+
+It is the macOS counterpart of [php-io-extensions/apt](https://github.com/php-io-extensions/apt), which does the same for Debian and Ubuntu. A package has the same name in both.
+
+## What is published
+
+To see what the tap carries right now:
+
+```bash
+brew tap php-io-extensions/tap
+ls "$(brew --repository php-io-extensions/tap)/Formula"
+```
+
+| | |
+|---|---|
+| macOS | 15 Sequoia and 26 Tahoe. A newer macOS takes the newest bottle there is |
+| CPUs | Apple silicon. No bottle is built for an Intel Mac, because the thread-safe PHP has none there |
+| PHP | 8.4, 8.5 and 8.6 |
+| Extensions | Any php-io-extension that builds on macOS joins by releasing through this tap |
+
+Each extension becomes two formulae for each PHP series:
+
+| Formula | For | Module | Enabled by |
+|---|---|---|---|
+| `php8.4-<ext>` | Homebrew's PHP 8.4 | `/opt/homebrew/opt/php8.4-<ext>/<ext>.so` | `/opt/homebrew/etc/php/8.4/conf.d/<priority>-<ext>.ini` |
+| `php8.4-zts-<ext>` | the thread-safe PHP 8.4 | `/opt/homebrew/opt/php8.4-zts-<ext>/<ext>.so` | `/opt/homebrew/etc/php/8.4-zts/conf.d/<priority>-<ext>.ini` |
+
+An underscore in an extension's name is a hyphen in its formula name.
+
+## Install
+
+### 1. Choose the PHP
+
+An extension is packaged once for each PHP that can load it, and the formula's name says which one it is for.
+
+**Homebrew's PHP**, `php8.4-<ext>`. Two taps package PHP 8.4 under the name `php@8.4`: Homebrew itself and [shivammathur/php](https://github.com/shivammathur/homebrew-php). Both read the same `conf.d` folder and the module loads into either, so the formula installs neither. Have one of them installed:
+
+| | PHP 8.4 | PHP 8.5 | PHP 8.6 |
+|---|---|---|---|
+| Homebrew | `brew install php@8.4` | `brew install php@8.5` | `brew install php` |
+
+**The thread-safe PHP**, `php8.4-zts-<ext>`. Homebrew packages no ZTS build. [shivammathur/php](https://github.com/shivammathur/homebrew-php) does, as `php@8.4-zts`, `php@8.5-zts` and `php@8.6-zts`, and it installs beside Homebrew's PHP without replacing it. Installing an extension for it installs it as well. Homebrew loads a formula from a tap only after it is trusted, and refuses the install otherwise, so trust that tap first:
+
+```bash
+brew tap shivammathur/php
+brew trust shivammathur/php
+```
+
+To trust one PHP instead of the whole tap, name it with `--formula`. Trust goes by a formula's real name, and the newest series has none of its own: `php@8.6-zts` is `shivammathur/php/php-zts`.
+
+```bash
+brew trust --formula shivammathur/php/php@8.4-zts
+```
+
+### 2. Install the extension
+
+```bash
+brew install php-io-extensions/tap/php8.4-kqueue        # for Homebrew's PHP
+brew install php-io-extensions/tap/php8.4-zts-kqueue    # for the thread-safe PHP
+```
+
+Either, or both on the same Mac. Written with the tap's name in front, the install trusts that one formula and nothing else in the tap. The extension is loaded from the next run of that PHP:
+
+```bash
+"$(brew --prefix php@8.4)/bin/php" --ri kqueue
+"$(brew --prefix shivammathur/php/php@8.4-zts)/bin/php" --ri kqueue
+```
+
+### Versions and upgrades
+
+A formula's version is the extension's version. `brew upgrade` installs a newer one when the tap has it.
+
+A formula belongs to a PHP *series*, not a patch release: `php8.4-kqueue` loads into every PHP 8.4.x. A PHP patch release never forces an extension to be reinstalled or rebuilt.
+
+The formula owns its `.ini` file and writes it on every install and upgrade. A file of the same name from another installer, such as an extension's `install-macos.sh`, is replaced.
+
+### Removing
+
+Homebrew has no step that runs when a formula is removed, so the `.ini` stays behind and PHP warns that it cannot load the module. Remove both:
+
+```bash
+brew uninstall php8.4-kqueue
+rm "$(brew --prefix)/etc/php/8.4/conf.d/"*-kqueue.ini
+```
+
+## How a bottle gets here
+
+1. A version tag is pushed in an extension's repository, which asks this tap to build that tag.
+2. One build runs per macOS release and PHP series: six with two releases and three series.
+3. Each build writes the two formulae of its series from the extension's own files and compiles both, against Homebrew's PHP and against the thread-safe PHP.
+4. Each compiled formula is packed into a bottle and removed. It is then installed from the bottle, the way a user gets it. PHP has to report the extension loaded through the `.ini` the formula wrote, and then the extension's own Pest suite has to pass on both PHPs.
+5. Only if every build passed, the bottles are uploaded as assets of a release in this repository, each formula is installed once more from the uploaded bottle, and the formulae are pushed with the bottles' checksums in them.
+
+A failure anywhere stops the release. Nothing of it is published.
+
+Homebrew checks a downloaded bottle against the checksum in the formula, and the formula comes from this repository over git. There is no separate signing key.
+
+## Releasing an extension
+
+### What your repository has to hold
+
+Nothing about an extension is kept in this tap by hand. A build reads it from the extension's own files:
+
+| Read from | Becomes |
+|---|---|
+| `#define PHP_<NAME>_VERSION "…"` in a header in the root folder | the formula's version. The tag's name is not used, so the header at that tag has to say the version being released |
+| `composer.json`: `php-ext.extension-name` | the module's name, and the formula name with `_` as `-` |
+| `composer.json`: `php-ext.priority` | the order of the `.ini` file. 20 when absent |
+| `composer.json`: `php-ext.configure-options` whose `needs-value` is false | switches given to `./configure`, each as `--<name>` |
+| `composer.json`: `name`, `description`, `license` | the formula's homepage on GitHub, its description and its license |
+| `composer.json`: `require` entries named `ext-*` | extensions the PHP has to have compiled in. The build stops if it does not |
+| `composer.json`: `extra.venusian.system.brew.build` | the Homebrew formulae the build needs, such as `curl` |
+| `tests/`, and Pest in `require-dev` | the gate: `composer install`, then `vendor/bin/pest`, on both PHPs |
+
+Three things follow from how the build runs:
+
+- **Only committed files are built.** The source of a formula is GitHub's archive of the commit the tag names.
+- **The suite runs on every series.** Its dependencies have to install on the newest PHP in [`php-series`](php-series) as well as the oldest.
+- **The suite runs on a GitHub macOS runner.** There is no display session to rely on and no device attached.
+
+### From a tag
+
+Copy [`extensions/tag-workflow.yml`](extensions/tag-workflow.yml) to `.github/workflows/brew.yml` in the extension's repository, once. From then on, pushing a tag that starts with `v` builds and publishes that version:
+
+```bash
+git tag v0.12.1
+git push origin v0.12.1
+```
+
+### By hand
+
+The same build, for any tag, branch or commit, started from the Actions tab or from a terminal:
+
+```bash
+gh workflow run extension.yml -R php-io-extensions/homebrew-tap -f extension=multicurl -f ref=v0.12.0
+gh workflow run extension.yml -R php-io-extensions/homebrew-tap -f extension=multicurl -f ref=v0.12.0 -f releases=tahoe
+```
+
+`releases` narrows the run to the macOS releases named. Left out, every release is built. A narrowed run of a version that is already published adds its bottles to the ones the formula has.
+
+A bottle built again replaces the uploaded file of the same name. Its version has not changed, so a Mac that already installed it is not offered the new build. Releasing a fix means a new version of the extension.
+
+## Working on this repository
+
+### Layout
+
+| Path | What it is |
+|---|---|
+| [`releases`](releases) | One line per macOS release: its name, the GitHub runner it is built on |
+| [`php-series`](php-series) | One line per PHP series: series, the formula of Homebrew's PHP, the formula of the thread-safe PHP |
+| `Abstract/php-io-extension.rb` | What every formula shares: the build, the `.ini`, the test |
+| `Formula/` | The published formulae. Written by the workflows, never by hand |
+| `extensions/formula.rb` | Writes the two formulae of an extension for one series from its `composer.json` |
+| `extensions/build.sh` | Builds, bottles, installs from the bottle and tests both formulae of one series |
+| `extensions/test.sh` | Runs the extension's suite against the installed formulae |
+| `repo/merge.sh` | Gives the formulae their bottle lines and lays the bottles out for upload |
+| `.github/workflows/` | The same scripts on GitHub's Macs |
+| `dist/` | Bottles of a commit GitHub has. Not in git |
+| `practice/` | Bottles of a commit only this Mac has. Never published. Not in git |
+| `release/` | Bottles under their upload names, written by `repo/merge.sh`. Not in git |
+
+### The workflows
+
+| Workflow | Started by | Does |
+|---|---|---|
+| `extension.yml` | a tag in an extension's repository, or by hand | builds one extension for every macOS release and PHP series, then publishes |
+| `publish.yml` | `extension.yml` | writes the bottle lines, uploads the bottles to a release named `<extension>-<version>`, installs each formula from the upload, pushes `Formula/` |
+
+Publishing runs one at a time, each run starting from what the one before it pushed.
+
+One secret, set once:
+
+| Secret | Where | What it is |
+|---|---|---|
+| `BREW_DISPATCH_TOKEN` | the organization, available to the extension repositories | a fine-grained personal access token for `php-io-extensions/homebrew-tap` with "Contents: read and write", which is what lets another repository start a workflow here |
+
+The upload and the push need no repository setting. The workflows ask for write access to this repository's contents themselves.
+
+### Adding a PHP series
+
+Add a line to [`php-series`](php-series). Homebrew names its newest PHP `php` and every older one `php@<series>`, so when a new series comes out the line of the one before it changes from `php` to `php@<series>`. A formula refuses to build against a PHP of another series.
+
+Then run every extension through `extension.yml` once more, which builds it for all the series listed.
+
+### Adding a macOS release
+
+Add a line to [`releases`](releases) with the runner GitHub offers for it. Then build each extension for it, naming the new release so the published bottles are left alone:
+
+```bash
+gh workflow run extension.yml -R php-io-extensions/homebrew-tap -f extension=kqueue -f ref=v0.12.0 -f releases=tahoe
+```
+
+### Building on your own Mac
+
+The scripts need Homebrew, `git` and the Xcode Command Line Tools. They install the PHPs they build against.
+
+| Variable | Read by | Meaning | When unset |
+|---|---|---|---|
+| `EXTENSION_SOURCE` | `extensions/build.sh` | the extension's repository | the folder named after the extension, beside this one |
+
+Both formulae of a series, then the suite on both PHPs. The optional last argument of `build.sh` is a tag or commit; `HEAD` when left out:
+
+```bash
+./extensions/build.sh kqueue 8.4 v0.12.0
+./extensions/test.sh ../kqueue 8.4
+```
+
+`build.sh` makes this checkout the tap `php-io-extensions/tap` on the Mac, and leaves both formulae installed. A Mac where the tap is already installed from GitHub has to `brew untap php-io-extensions/tap` first.
+
+A commit GitHub has is built from GitHub's archive and lands in `dist/`. A commit only the Mac has is packed locally and lands in `practice/`, so a practice bottle cannot be mistaken for one to publish.
+
+The bottle lines, as the publish workflow writes them:
+
+```bash
+./repo/merge.sh dist
+```

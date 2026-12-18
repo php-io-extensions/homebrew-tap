@@ -1,0 +1,72 @@
+# Gives the formulae of a build their bottle lines, uploads the bottles as release assets, installs each
+# formula from the uploaded bottle, and only then pushes the formulae.
+name: Publish
+
+on:
+  workflow_call:
+
+# One at a time: each run starts from the formulae the run before it pushed
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: macos-15
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_NO_ENV_HINTS: 1
+    steps:
+      - uses: actions/checkout@v4
+
+      # Each artifact is bottles-<release>-<series>, one folder apiece
+      - name: Collect the builds
+        uses: actions/download-artifact@v4
+        with:
+          pattern: bottles-*
+          path: incoming
+
+      - name: Write the bottle lines into the formulae
+        run: ./repo/merge.sh incoming
+
+      # A bottle built again replaces the asset of the same name
+      - name: Upload the bottles
+        run: |
+          for folder in release/*; do
+            tag="$(basename "$folder")"
+            if gh release view "$tag" > /dev/null 2>&1; then
+              gh release upload "$tag" "$folder"/* --clobber
+            else
+              gh release create "$tag" "$folder"/* --title "$tag" --notes "Bottles of $tag, built by run $GITHUB_RUN_ID."
+            fi
+          done
+
+      # The way a user gets them: downloaded from the release, checked against the formula, never compiled
+      - name: Install the formulae from the uploaded bottles
+        run: |
+          brew tap shivammathur/php
+          brew trust --tap shivammathur/php
+          # A formula for Homebrew's PHP installs no PHP, and its test needs one
+          brew install --skip-link $(awk '{ print $2, $3 }' php-series)
+          for formula in $(find incoming -path '*/Formula/*.rb' -exec basename {} .rb \; | sort -u); do
+            if brew list --formula --versions "$formula" > /dev/null 2>&1; then
+              brew uninstall --ignore-dependencies "$formula"
+            fi
+            brew install --force-bottle "php-io-extensions/tap/$formula"
+            brew test "php-io-extensions/tap/$formula"
+          done
+
+      - name: Push the formulae
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git commit -m "Publish $(ls release | tr '\n' ' ')from run $GITHUB_RUN_ID"
+          git push
