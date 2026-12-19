@@ -23,6 +23,15 @@ It is the macOS counterpart of [php-io-extensions/apt](https://github.com/php-io
 
 ## What is published
 
+| Extension | Version | Formulae | What it is |
+|---|---|---|---|
+| [kqueue](https://github.com/php-io-extensions/kqueue) | 0.12.0 | `php8.x-kqueue`, `php8.x-zts-kqueue` | `kqueue(2)` bound 1:1: `kqueue()`, `kevent()`, `kevent64()`, `EV_SET()`, `EV_SET64()` |
+| [multicurl](https://github.com/php-io-extensions/multicurl) | 0.12.0 | `php8.x-multicurl`, `php8.x-zts-multicurl` | libcurl's multi socket API bound 1:1 into PHP on top of ext-curl handles |
+| [posi](https://github.com/php-io-extensions/posi) | 0.12.0 | `php8.x-posi`, `php8.x-zts-posi` | POSIX descriptors, paths, processes and termios, with native buffers for `ioctl()` structs |
+| [ftdi](https://github.com/php-io-extensions/ftdi) | 0.12.0 | `php8.x-ftdi`, `php8.x-zts-ftdi` | libftdi1 bound into PHP: FTDI USB devices, MPSSE, async transfers and EEPROM. Installs `libftdi` and `libusb` with it |
+
+All four are out for every macOS release and PHP series below, for Homebrew's PHP and the thread-safe PHP.
+
 To see what the tap carries right now:
 
 ```bash
