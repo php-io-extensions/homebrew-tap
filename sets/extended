@@ -1,0 +1,10 @@
+# php<series>-extended and php<series>-zts-extended: installing one installs these extensions for that PHP.
+# version: the set's own version, raised when anything in this file changes, since this file is what the set
+# formula downloads and its checksum is in the formula.
+# nts: the extensions for Homebrew's PHP. zts: the extensions for the thread-safe PHP.
+# parallel needs a thread-safe PHP, so it is in the zts list only. kqueue is macOS's counterpart of the
+# epoll in the apt repository's set of the same name.
+version 1
+summary I/O and concurrency extensions
+nts kqueue multicurl posi
+zts parallel kqueue multicurl posi

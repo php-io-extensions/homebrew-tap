@@ -1,0 +1,61 @@
+# Publishes the sets in sets/ and writes their formulae, when a set file changes on main or by hand.
+# publish.yml does the same after every extension it publishes.
+name: Sets
+
+on:
+  push:
+    branches: [main]
+    paths: ['sets/**']
+  workflow_dispatch:
+
+# The same group as publish.yml: both push Formula/
+concurrency:
+  group: publish
+  cancel-in-progress: false
+
+jobs:
+  sets:
+    # The newest macOS in releases, which installs the bottles of every release
+    runs-on: macos-26
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_NO_ENV_HINTS: 1
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: main
+
+      # Homebrew installs a formula only from a tap it knows: this checkout is that tap
+      - name: Tap this checkout
+        run: |
+          tap_dir="$(brew --repository php-io-extensions/tap)"
+          mkdir -p "$(dirname "$tap_dir")"
+          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          brew tap shivammathur/php
+          brew trust --tap php-io-extensions/tap shivammathur/php
+          # A set for Homebrew's PHP installs no PHP, and its test needs one
+          brew install --skip-link $(awk '{ print $2, $3 }' php-series)
+
+      - name: Write and install the sets
+        run: |
+          ./repo/sets.sh > sets-written
+          for formula in $(cat sets-written); do
+            brew install "php-io-extensions/tap/$formula"
+            brew test "php-io-extensions/tap/$formula"
+          done
+
+      - name: Push the formulae
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add Formula
+          if git diff --cached --quiet; then
+            echo "Nothing changed"
+            exit 0
+          fi
+          git commit -m "Sets: $(tr '\n' ' ' < sets-written)from run $GITHUB_RUN_ID"
+          git pull --rebase origin main
+          git push origin HEAD:main

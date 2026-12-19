@@ -67,6 +67,18 @@ jobs:
             brew test "php-io-extensions/tap/$formula"
           done
 
+      # Written again on every publish: a set appears once every extension it lists is in the tap
+      - name: Write and install the sets
+        run: |
+          ./repo/sets.sh > sets-written
+          for formula in $(cat sets-written); do
+            if brew list --formula --versions "$formula" > /dev/null 2>&1; then
+              brew uninstall "$formula"
+            fi
+            brew install "php-io-extensions/tap/$formula"
+            brew test "php-io-extensions/tap/$formula"
+          done
+
       - name: Push the formulae
         run: |
           git config user.name "github-actions[bot]"

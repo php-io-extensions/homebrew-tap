@@ -29,8 +29,27 @@ It is the macOS counterpart of [php-io-extensions/apt](https://github.com/php-io
 | [multicurl](https://github.com/php-io-extensions/multicurl) | 0.12.0 | `php8.x-multicurl`, `php8.x-zts-multicurl` | libcurl's multi socket API bound 1:1 into PHP on top of ext-curl handles |
 | [posi](https://github.com/php-io-extensions/posi) | 0.12.0 | `php8.x-posi`, `php8.x-zts-posi` | POSIX descriptors, paths, processes and termios, with native buffers for `ioctl()` structs |
 | [ftdi](https://github.com/php-io-extensions/ftdi) | 0.12.0 | `php8.x-ftdi`, `php8.x-zts-ftdi` | libftdi1 bound into PHP: FTDI USB devices, MPSSE, async transfers and EEPROM. Installs `libftdi` and `libusb` with it |
+| [parallel](https://github.com/krakjoe/parallel) | 1.2.16 | `php8.x-zts-parallel` | Threads for PHP, by Joe Watkins. Built from its own repository, and for the thread-safe PHP only, which it requires |
 
-All four are out for every macOS release and PHP series below, for Homebrew's PHP and the thread-safe PHP.
+All are out for every macOS release and PHP series below, for Homebrew's PHP and the thread-safe PHP, except parallel, which is for the thread-safe PHP alone.
+
+### Sets
+
+A set is one formula that installs several extensions for one PHP, each enabled:
+
+| Set | For | Installs |
+|---|---|---|
+| `php8.x-zts-extended` | the thread-safe PHP | parallel, kqueue, multicurl, posi |
+| `php8.x-extended` | Homebrew's PHP | kqueue, multicurl, posi. parallel does not load in a PHP without thread safety |
+
+A set's extensions come from this tap too, and Homebrew loads them only from a tap that is trusted. Naming the set with the tap in front trusts the set alone, and the install is refused at its first extension. Trust the tap first:
+
+```bash
+brew trust php-io-extensions/tap
+brew install php-io-extensions/tap/php8.4-zts-extended
+```
+
+A set depends on its extensions without pinning a version, so `brew upgrade` brings each one's new releases. What a set holds is written in [`sets/`](sets), one file per set. They are the sets of the apt repository, with kqueue where apt has epoll.
 
 To see what the tap carries right now:
 
@@ -44,9 +63,9 @@ ls "$(brew --repository php-io-extensions/tap)/Formula"
 | macOS | 15 Sequoia and 26 Tahoe. A newer macOS takes the newest bottle there is |
 | CPUs | Apple silicon. No bottle is built for an Intel Mac, because the thread-safe PHP has none there |
 | PHP | 8.4, 8.5 and 8.6 |
-| Extensions | Any php-io-extension that builds on macOS joins by releasing through this tap |
+| Extensions | Any php-io-extension that builds on macOS joins by releasing through this tap, and an extension from elsewhere by a line in [`extensions/upstream`](extensions/upstream) |
 
-Each extension becomes two formulae for each PHP series:
+Each extension becomes two formulae for each PHP series, or one where it supports only one kind of PHP:
 
 | Formula | For | Module | Enabled by |
 |---|---|---|---|
@@ -116,7 +135,7 @@ rm "$(brew --prefix)/etc/php/8.4/conf.d/"*-kqueue.ini
 1. A version tag is pushed in an extension's repository, which asks this tap to build that tag.
 2. One build runs per macOS release and PHP series: six with two releases and three series.
 3. Each build writes the two formulae of its series from the extension's own files and compiles both, against Homebrew's PHP and against the thread-safe PHP.
-4. Each compiled formula is packed into a bottle and removed. It is then installed from the bottle, the way a user gets it. PHP has to report the extension loaded through the `.ini` the formula wrote, and then the extension's own Pest suite has to pass on both PHPs.
+4. Each compiled formula is packed into a bottle and removed. It is then installed from the bottle, the way a user gets it. PHP has to report the extension loaded through the `.ini` the formula wrote, and then the extension's own suite has to pass on each PHP it supports.
 5. Only if every build passed, the bottles are uploaded as assets of a release in this repository, each formula is installed once more from the uploaded bottle, and the formulae are pushed with the bottles' checksums in them.
 
 A failure anywhere stops the release. Nothing of it is published.
@@ -134,11 +153,12 @@ Nothing about an extension is kept in this tap by hand. A build reads it from th
 | `#define PHP_<NAME>_VERSION "…"` in a header in the root folder | the formula's version. The tag's name is not used, so the header at that tag has to say the version being released |
 | `composer.json`: `php-ext.extension-name` | the module's name, and the formula name with `_` as `-` |
 | `composer.json`: `php-ext.priority` | the order of the `.ini` file. 20 when absent |
-| `composer.json`: `php-ext.configure-options` whose `needs-value` is false | switches given to `./configure`, each as `--<name>` |
+| `composer.json`: `php-ext.configure-options` | the one named `enable-<extension>` or `with-<extension>`, if listed with `needs-value` false, is given to `./configure`. Any other option is left off, the way PIE builds an extension when asked for nothing more |
+| `composer.json`: `php-ext.support-nts`, `php-ext.support-zts` | which of the two formulae is written. Both when absent |
 | `composer.json`: `name`, `description`, `license` | the formula's homepage on GitHub, its description and its license |
 | `composer.json`: `require` entries named `ext-*` | extensions the PHP has to have compiled in. The build stops if it does not |
 | `composer.json`: `extra.venusian.system.brew.build` | the Homebrew formulae the build needs, such as `curl` |
-| `tests/`, and Pest in `require-dev` | the gate: `composer install`, then `vendor/bin/pest`, on both PHPs |
+| `tests/`, and Pest in `require-dev` | the gate: `composer install`, then `vendor/bin/pest`, on each PHP. Without Pest in `require-dev`, the `.phpt` files under `tests/` are the gate, run by that PHP's own `run-tests.php` |
 
 The libraries the built module links are not declared anywhere either. A build reads them from the module and makes them run-time dependencies of the formula, so a Mac that installs the bottle gets them; the rest of `extra.venusian.system.brew.build` stays a build dependency.
 
@@ -156,6 +176,12 @@ Copy [`extensions/tag-workflow.yml`](extensions/tag-workflow.yml) to `.github/wo
 git tag v0.12.1
 git push origin v0.12.1
 ```
+
+### From another repository
+
+An extension that is not kept under php-io-extensions, such as parallel, has a line in [`extensions/upstream`](extensions/upstream): its name and its GitHub repository. Builds clone it from there, and its source archive and homepage are that repository's.
+
+It has no tag workflow of ours. Instead `upstream.yml` looks at each one's latest GitHub release once a day, and starts `extension.yml` for a version that is not in `Formula/` yet. A version whose build failed is not started again; the failed run says why, and a new run is started by hand.
 
 ### By hand
 
@@ -180,8 +206,11 @@ A bottle built again replaces the uploaded file of the same name. Its version ha
 | [`php-series`](php-series) | One line per PHP series: series, the formula of Homebrew's PHP, the formula of the thread-safe PHP |
 | `Abstract/php-io-extension.rb` | What every formula shares: the build, the `.ini`, the test |
 | `Formula/` | The published formulae. Written by the workflows, never by hand |
-| `extensions/formula.rb` | Writes the two formulae of an extension for one series from its `composer.json` |
-| `extensions/build.sh` | Builds, bottles, installs from the bottle and tests both formulae of one series |
+| `extensions/formula.rb` | Writes the formulae of an extension for one series from its `composer.json` |
+| `extensions/build.sh` | Builds, bottles, installs from the bottle and tests the formulae of one series |
+| [`extensions/upstream`](extensions/upstream) | Extensions built from a repository outside php-io-extensions |
+| [`sets`](sets) | One file per set: its version, and the extensions it installs for each kind of PHP |
+| `repo/sets.sh`, `repo/sets.rb` | Publish each set's file as the release `set-<name>-<version>` and write its formulae, where every extension it lists has a formula |
 | `extensions/test.sh` | Runs the extension's suite against the installed formulae |
 | `repo/merge.sh` | Gives the formulae their bottle lines and lays the bottles out for upload |
 | `.github/workflows/` | The same scripts on GitHub's Macs |
@@ -194,7 +223,11 @@ A bottle built again replaces the uploaded file of the same name. Its version ha
 | Workflow | Started by | Does |
 |---|---|---|
 | `extension.yml` | a tag in an extension's repository, or by hand | builds one extension for every macOS release and PHP series, then publishes |
-| `publish.yml` | `extension.yml` | writes the bottle lines, uploads the bottles to a release named `<extension>-<version>`, installs each formula from the upload, pushes `Formula/` |
+| `publish.yml` | `extension.yml` | writes the bottle lines, uploads the bottles to a release named `<extension>-<version>`, installs each formula from the upload, writes and installs the sets, pushes `Formula/` |
+| `sets.yml` | a push to `main` that changes `sets/`, or by hand | writes and installs the sets, pushes `Formula/` |
+| `upstream.yml` | once a day, or by hand | starts `extension.yml` for each new release of an extension in `extensions/upstream` |
+
+A set's file is the source its formulae download, with its checksum in them. A file changed under a version already released stops the run: raise the version in the file.
 
 Publishing runs one at a time, each run starting from what the one before it pushed.
 

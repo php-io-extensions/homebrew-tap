@@ -1,7 +1,7 @@
 #!/bin/bash
-# Builds an extension's two bottles for one PHP series on this Mac: build.sh <extension> <major.minor> [<git ref>]
-# The extension is the repository of that name beside this one, or the one EXTENSION_SOURCE points at, at HEAD
-# unless a ref is given. Each formula is compiled, bottled, removed, installed again from its bottle and put
+# Builds an extension's bottles for one PHP series on this Mac: build.sh <extension> <major.minor> [<git ref>]
+# The extension is the repository EXTENSION_SOURCE points at, or, when unset, the GitHub repository that
+# ./upstream lists for it, or else the repository of that name beside this one; at HEAD unless a ref is given. Each formula is compiled, bottled, removed, installed again from its bottle and put
 # through its formula test. The bottles, their .json and the formula files land in dist/, and both formulae
 # stay installed for extensions/test.sh.
 #
@@ -43,11 +43,18 @@ brew trust --tap "$TAP" shivammathur/php
 # each PHP by its own folder, and Homebrew fails a link that meets another PHP's files in bin/.
 brew install --skip-link "$SYSTEM_PHP" "$ZTS_PHP"
 
+# An extension kept outside php-io-extensions is cloned from its own repository, which is also where its
+# source archive and homepage are
+UPSTREAM="$(awk -v extension="$EXTENSION" '$1 == extension { print $2 }' "$HERE/upstream")"
+
 # A clone holds committed files only
-git clone --quiet "${EXTENSION_SOURCE:-$ROOT/../$EXTENSION}" "$WORK/source"
+SOURCE="$ROOT/../$EXTENSION"
+[ -z "$UPSTREAM" ] || SOURCE="https://github.com/$UPSTREAM"
+git clone --quiet "${EXTENSION_SOURCE:-$SOURCE}" "$WORK/source"
 git -C "$WORK/source" checkout --quiet "$REF"
 COMMIT="$(git -C "$WORK/source" rev-parse HEAD)"
-REPOSITORY="$(ruby -rjson -e 'print JSON.parse(File.read(ARGV[0])).fetch("name")' "$WORK/source/composer.json")"
+REPOSITORY="${UPSTREAM:-$(ruby -rjson -e 'print JSON.parse(File.read(ARGV[0])).fetch("name")' "$WORK/source/composer.json")}"
+export REPOSITORY
 
 URL="https://github.com/$REPOSITORY/archive/$COMMIT.tar.gz"
 if ! curl -fsSL -o "$WORK/source.tar.gz" "$URL"; then

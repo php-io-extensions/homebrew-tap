@@ -9,7 +9,7 @@ on:
   workflow_dispatch:
     inputs:
       extension:
-        description: Repository name under php-io-extensions, such as kqueue
+        description: Repository name under php-io-extensions, such as kqueue, or an extension listed in extensions/upstream
         required: true
       ref:
         description: Tag, branch or commit to build, such as v0.12.0
@@ -30,6 +30,7 @@ jobs:
       series: ${{ steps.read.outputs.series }}
       releases: ${{ steps.read.outputs.releases }}
       newest: ${{ steps.read.outputs.newest }}
+      repository: ${{ steps.read.outputs.repository }}
     steps:
       - uses: actions/checkout@v4
       - id: read
@@ -54,6 +55,9 @@ jobs:
             END { print runner }
           ' releases)"
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
+          # An extension kept outside this organization is listed in extensions/upstream with its repository
+          upstream="$(awk -v extension="$EXTENSION" '$1 == extension { print $2 }' extensions/upstream)"
+          echo "repository=${upstream:-$GITHUB_REPOSITORY_OWNER/$EXTENSION}" >> "$GITHUB_OUTPUT"
 
   build:
     name: ${{ matrix.release.name }} PHP ${{ matrix.series }}
@@ -70,18 +74,18 @@ jobs:
       - name: Check out the extension
         uses: actions/checkout@v4
         with:
-          repository: ${{ github.repository_owner }}/${{ env.EXTENSION }}
+          repository: ${{ needs.plan.outputs.repository }}
           ref: ${{ env.REF }}
           path: source
           fetch-depth: 0
 
-      # Both formulae of the series: for the system PHP and for the thread-safe PHP
+      # The formulae of the series: for the system PHP and for the thread-safe PHP, each the extension supports
       - name: Build, bottle and install from the bottles
         env:
           EXTENSION_SOURCE: ${{ github.workspace }}/source
         run: ./extensions/build.sh "$EXTENSION" "${{ matrix.series }}"
 
-      - name: Run the extension's suite on both PHPs
+      - name: Run the extension's suite on each PHP
         run: ./extensions/test.sh "$GITHUB_WORKSPACE/source" "${{ matrix.series }}"
 
       # dist/ is written only for a commit GitHub has, so a practice build uploads nothing and fails here
