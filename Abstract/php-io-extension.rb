@@ -58,9 +58,9 @@ class PhpIoExtension < Formula
     missing = self.class.required_extensions - compiled_in
     odie "#{self.class.php_formula} has no #{missing.join(", ")}, which #{name} requires" unless missing.empty?
 
-    # Homebrew shows a build the formulae it depends on and hides what a build dependency depends on in
-    # turn. A library's .pc file names those, and pkg-config refuses the library when it cannot find them.
-    deps.select(&:build?).each do |dependency|
+    # Homebrew shows a build the formulae it depends on and hides what those depend on in turn. A library's
+    # .pc file names them, and pkg-config refuses the library when it cannot find them.
+    deps.reject(&:test?).each do |dependency|
       dependency.to_formula.recursive_dependencies.reject { |inner| inner.build? || inner.test? }.each do |inner|
         ENV.append_path "PKG_CONFIG_PATH", inner.to_formula.opt_lib/"pkgconfig"
         ENV.append_path "PKG_CONFIG_PATH", inner.to_formula.opt_share/"pkgconfig"

@@ -131,6 +131,8 @@ Nothing about an extension is kept in this tap by hand. A build reads it from th
 | `composer.json`: `extra.venusian.system.brew.build` | the Homebrew formulae the build needs, such as `curl` |
 | `tests/`, and Pest in `require-dev` | the gate: `composer install`, then `vendor/bin/pest`, on both PHPs |
 
+The libraries the built module links are not declared anywhere either. A build reads them from the module and makes them run-time dependencies of the formula, so a Mac that installs the bottle gets them; the rest of `extra.venusian.system.brew.build` stays a build dependency.
+
 Three things follow from how the build runs:
 
 - **Only committed files are built.** The source of a formula is GitHub's archive of the commit the tag names.
@@ -216,6 +218,7 @@ The scripts need Homebrew, `git` and the Xcode Command Line Tools. They install 
 | Variable | Read by | Meaning | When unset |
 |---|---|---|---|
 | `EXTENSION_SOURCE` | `extensions/build.sh` | the extension's repository | the folder named after the extension, beside this one |
+| `TAP_NAME` | `extensions/build.sh` | the name this checkout is tapped under | `php-io-extensions/tap` |
 
 Both formulae of a series, then the suite on both PHPs. The optional last argument of `build.sh` is a tag or commit; `HEAD` when left out:
 
@@ -224,7 +227,11 @@ Both formulae of a series, then the suite on both PHPs. The optional last argume
 ./extensions/test.sh ../kqueue 8.4
 ```
 
-`build.sh` makes this checkout the tap `php-io-extensions/tap` on the Mac, and leaves both formulae installed. A Mac where the tap is already installed from GitHub has to `brew untap php-io-extensions/tap` first.
+`build.sh` makes this checkout the tap `php-io-extensions/tap` on the Mac, and leaves both formulae installed. On a Mac that has the published tap installed, give the checkout another name, so the two stay apart:
+
+```bash
+TAP_NAME=php-io-extensions-practice/tap ./extensions/build.sh ftdi 8.4
+```
 
 A commit GitHub has is built from GitHub's archive and lands in `dist/`. A commit only the Mac has is packed locally and lands in `practice/`, so a practice bottle cannot be mistaken for one to publish.
 

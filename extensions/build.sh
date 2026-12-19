@@ -14,7 +14,8 @@ EXTENSION="${1:?$USAGE}"
 PHP_SERIES="${2:?$USAGE}"
 REF="${3:-HEAD}"
 
-TAP="php-io-extensions/tap"
+# A Mac that has the published tap installed builds under another name, such as php-io-extensions-practice/tap
+TAP="${TAP_NAME:-php-io-extensions/tap}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 OUT="$ROOT/dist"
@@ -63,16 +64,45 @@ mkdir -p "$OUT/Formula" "$TAP_DIR/Formula"
 ruby "$HERE/formula.rb" "$WORK/source" "$URL" "$SHA256" "$PHP_SERIES" "$TAP_DIR/Formula" > "$WORK/written"
 VERSION="$(sed -n 1p "$WORK/written")"
 read -r -a FORMULAE < <(sed -n 2p "$WORK/written")
+MODULE="$(sed -n 3p "$WORK/written").so"
+RUNTIME=""
+
+# The Homebrew formulae whose libraries a built module links, by the keg each library resolves to
+linked_formulae() {
+    otool -L "$1" | tail -n +2 | awk '{ print $1 }' | ruby -e '
+        prefix = ARGV[0]
+        names = STDIN.each_line.map do |library|
+            library = library.strip
+            next unless library.start_with?("#{prefix}/")
+            path = File.exist?(library) ? File.realpath(library) : library
+            path[%r{\A#{Regexp.escape(prefix)}/Cellar/([^/]+)/}, 1]
+        end.compact
+        puts names.uniq.sort.join(" ")
+    ' "$(brew --prefix)"
+}
 
 for formula in "${FORMULAE[@]}"; do
     echo "== $formula $VERSION"
-    cp "$TAP_DIR/Formula/$formula.rb" "$OUT/Formula/"
     rm -f "$OUT/$formula--"*
     if brew list --formula --versions "$formula" > /dev/null 2>&1; then
         brew uninstall --ignore-dependencies "$formula"
     fi
 
     brew install --build-bottle "$TAP/$formula"
+
+    # A library the module links has to be installed wherever the bottle is: written in as a run-time
+    # dependency, and the formula built again, so the bottle records it. Both formulae of the series link
+    # the same libraries, so the second is written with them already.
+    LINKED="$(linked_formulae "$(brew --prefix "$TAP/$formula")/$MODULE")"
+    if [ "$LINKED" != "$RUNTIME" ]; then
+        RUNTIME="$LINKED"
+        echo "$MODULE links the libraries of: $RUNTIME"
+        ruby "$HERE/formula.rb" "$WORK/source" "$URL" "$SHA256" "$PHP_SERIES" "$TAP_DIR/Formula" "$RUNTIME" > /dev/null
+        brew uninstall --ignore-dependencies "$formula"
+        brew install --build-bottle "$TAP/$formula"
+    fi
+    cp "$TAP_DIR/Formula/$formula.rb" "$OUT/Formula/"
+
     (cd "$OUT" && brew bottle --json \
         --root-url "https://github.com/php-io-extensions/homebrew-tap/releases/download/$EXTENSION-$VERSION" \
         "$TAP/$formula")
