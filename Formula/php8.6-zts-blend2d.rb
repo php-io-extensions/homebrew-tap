@@ -10,15 +10,15 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php86ZtsBlend2d < PhpIoExtension
   desc "1:1 PHP bindings of Blend2D 0.22.0's C API, a 2D vector graphics engine with JIT-compiled pipelines (paths, strokes, gradients, patterns, images, fonts and text, PNG/JPEG/BMP/QOI codecs, multi-threaded rendering), compiled into the extension with the asmjit it embeds, for PHP 8.6, thread safe (ZTS)"
   homepage "https://github.com/php-io-extensions/blend2d"
-  url "https://github.com/php-io-extensions/blend2d/archive/1ee2ffb527537331faa9ea86cb5dff3921f33d85.tar.gz"
-  version "0.12.0"
-  sha256 "06f1d50458463462507f966dda0e2a7cb4db3d1224e0fba55c0f89458d05def4"
+  url "https://github.com/php-io-extensions/blend2d/archive/8132b8c828d2f3a9da24afbf266f44064e550bfa.tar.gz"
+  version "0.12.1"
+  sha256 "ffceb2627be3fc06706f0996e569aef0e2ed0695724a95c068e3e9760278f491"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/blend2d-0.12.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "9eff23084549c6eaf595801681b4f93ba27088832e8dd57e359f776c7749e4b9"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "c6be27f13f9b4331b5521fcf857e799a8798b1f0cc97c7f0c53c34fa5a8798d6"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/blend2d-0.12.1"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "0a13fa28fea9f22e9daf1ae0c91227161634a1f54bfee322cc7e688b24301971"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "40d83eda46df7afd97bd8a853b28045c1a2b4670e49deacd857420e16fc43b45"
   end
 
   php_extension "blend2d", series: "8.6", php: "shivammathur/php/php@8.6-zts", zts: true,
