@@ -29,6 +29,10 @@ cp -R "$SOURCE/." "$WORK/"
 rm -rf "$WORK/.git" "$WORK/vendor" "$WORK/composer.lock"
 cd "$WORK"
 
+for php in "${PHPS[@]}"; do
+    "$HERE/test-dependencies.sh" "$php"
+done
+
 if [ "$PEST" = no ]; then
     find tests -name '*.phpt' | grep -q . || { echo "$SOURCE has neither a Pest suite nor .phpt tests" >&2; exit 1; }
     for php in "${PHPS[@]}"; do
@@ -44,5 +48,7 @@ command -v composer > /dev/null || brew install composer
 
 for php in "${PHPS[@]}"; do
     echo "== $php tests"
+    # Composer resolved the suite on the first PHP. Check version constraints on both.
+    "$php" "$(command -v composer)" check-platform-reqs --no-interaction --quiet
     "$php" -d memory_limit=512M vendor/bin/pest --ci --colors=never
 done

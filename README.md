@@ -158,7 +158,22 @@ Nothing about an extension is kept in this tap by hand. A build reads it from th
 | `composer.json`: `name`, `description`, `license` | the formula's homepage on GitHub, its description and its license |
 | `composer.json`: `require` entries named `ext-*` | extensions the PHP has to have compiled in. The build stops if it does not |
 | `composer.json`: `extra.venusian.system.brew.build` | the Homebrew formulae the build needs, such as `curl` |
+| `composer.json` → `require-dev` entries named `ext-*` | PHP extensions needed only by the suite. Each PHP gets its own matching bottles before Pest or PHPT runs |
 | `tests/`, and Pest in `require-dev` | the gate: `composer install`, then `vendor/bin/pest`, on each PHP. Without Pest in `require-dev`, the `.phpt` files under `tests/` are the gate, run by that PHP's own `run-tests.php` |
+
+For example, a suite that uses AppKit and POSI declares them alongside Pest.
+
+```json
+{
+    "require-dev": {
+        "pestphp/pest": "^5.0",
+        "ext-appkit": "^0.12.0",
+        "ext-posi": "*"
+    }
+}
+```
+
+For PHP 8.4, the runner installs `php8.4-appkit` and `php8.4-posi` for NTS and `php8.4-zts-appkit` and `php8.4-zts-posi` for ZTS. It skips modules already loaded by that PHP. An underscore in a module name becomes a hyphen in the formula name. Publish the dependency bottles first. A missing bottle or a module that fails to load stops the run. Pest suites also check Composer's platform requirements on each PHP. Installing the finished extension does not install its test dependencies.
 
 The libraries the built module links are not declared anywhere either. A build reads them from the module and makes them run-time dependencies of the formula, so a Mac that installs the bottle gets them; the rest of `extra.venusian.system.brew.build` stays a build dependency.
 
@@ -211,6 +226,7 @@ A bottle built again replaces the uploaded file of the same name. Its version ha
 | [`extensions/upstream`](extensions/upstream) | Extensions built from a repository outside php-io-extensions |
 | [`sets`](sets) | One file per set: its version, and the extensions it installs for each kind of PHP |
 | `repo/sets.sh`, `repo/sets.rb` | Publish each set's file as the release `set-<name>-<version>` and write its formulae, where every extension it lists has a formula |
+| `extensions/test-dependencies.sh` | Installs missing `require-dev` extensions for the PHP running the tests |
 | `extensions/test.sh` | Runs the extension's suite against the installed formulae |
 | `repo/merge.sh` | Gives the formulae their bottle lines and lays the bottles out for upload |
 | `.github/workflows/` | The same scripts on GitHub's Macs |
