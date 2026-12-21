@@ -6,6 +6,12 @@ class Libyuv < Formula
   version "1993"
   license "BSD-3-Clause"
 
+  bottle do
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/libyuv-1993"
+    sha256 cellar: :any, arm64_tahoe:   "9d495c4a44c14857689be9b97ebb16673329552b93a245bddc95a1445a6d11de"
+    sha256 cellar: :any, arm64_sequoia: "b2137c0f574412769df797995ac3e9537c13eee2e0a7d7fb05bc13cfde82ce33"
+  end
+
   depends_on "cmake" => :build
   depends_on "jpeg-turbo"
 
