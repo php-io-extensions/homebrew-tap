@@ -16,7 +16,7 @@ concurrency:
 jobs:
   sets:
     # The newest macOS in releases, which installs the bottles of every release
-    runs-on: macos-26
+    runs-on: blacksmith-6vcpu-macos-26
     permissions:
       contents: write
     env:
