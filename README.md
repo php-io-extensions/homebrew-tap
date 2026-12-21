@@ -29,6 +29,7 @@ It is the macOS counterpart of [php-io-extensions/apt](https://github.com/php-io
 | [multicurl](https://github.com/php-io-extensions/multicurl) | 0.12.0 | `php8.x-multicurl`, `php8.x-zts-multicurl` | libcurl's multi socket API bound 1:1 into PHP on top of ext-curl handles |
 | [posi](https://github.com/php-io-extensions/posi) | 0.12.0 | `php8.x-posi`, `php8.x-zts-posi` | POSIX descriptors, paths, processes and termios, with native buffers for `ioctl()` structs |
 | [ftdi](https://github.com/php-io-extensions/ftdi) | 0.12.0 | `php8.x-ftdi`, `php8.x-zts-ftdi` | libftdi1 bound into PHP: FTDI USB devices, MPSSE, async transfers and EEPROM. Installs `libftdi` and `libusb` with it |
+| [glslang](https://github.com/php-io-extensions/glslang) | 0.12.0 | `php8.x-glslang`, `php8.x-zts-glslang` | glslang's C API bound 1:1: GLSL and HLSL compiled to SPIR-V. Installs `glslang` with it |
 | [parallel](https://github.com/krakjoe/parallel) | 1.2.16 | `php8.x-zts-parallel` | Threads for PHP, by Joe Watkins. Built from its own repository, and for the thread-safe PHP only, which it requires |
 
 All are out for every macOS release and PHP series below, for Homebrew's PHP and the thread-safe PHP, except parallel, which is for the thread-safe PHP alone.

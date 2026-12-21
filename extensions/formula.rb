@@ -8,8 +8,7 @@
 # composer.json's "name".
 #
 # The run-time formulae, separated by spaces, are the Homebrew libraries the built module links. extensions/build.sh
-# finds them in a first build and writes the formulae again with them, since composer.json cannot say which of
-# its build formulae the module keeps using.
+# finds them in a first build. extra.venusian.system.brew.runtime also declares dependencies loaded by a driver.
 #
 # Read from composer.json: php-ext (name, priority, the switch that turns the extension on, and whether it
 # supports NTS and ZTS PHP), name, description, license, the
@@ -40,12 +39,14 @@ abort "No PHP_*_VERSION in the headers of #{extension}" if version.nil?
 
 # Only the switch named after the extension is given, the way PIE builds it when asked for nothing more.
 # The others a composer.json lists are choices for a developer, such as parallel's sanitizer builds.
-switches = ["enable-#{extension}", "with-#{extension}"]
+switches = [extension, package].flat_map { |name| ["enable-#{name}", "with-#{name}"] }
 configure = php_ext.fetch("configure-options", [])
                    .select { |option| !option["needs-value"] && switches.include?(option["name"]) }
                    .map { |option| "--#{option["name"]}" }
 requires = composer.fetch("require", {}).keys.select { |key| key.start_with?("ext-") }
                    .map { |key| key.sub("ext-", "").downcase }
+# Drivers loaded dynamically do not appear in otool's list of linked libraries.
+runtime |= composer.dig("extra", "venusian", "system", "brew", "runtime") || []
 build = (composer.dig("extra", "venusian", "system", "brew", "build") || []) - runtime
 
 # Homebrew's own rule for the class a formula file has to define
