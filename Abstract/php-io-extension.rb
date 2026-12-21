@@ -59,9 +59,11 @@ class PhpIoExtension < Formula
     odie "#{self.class.php_formula} has no #{missing.join(", ")}, which #{name} requires" unless missing.empty?
 
     # Homebrew shows a build the formulae it depends on and hides what those depend on in turn. A library's
-    # .pc file names them, and pkg-config refuses the library when it cannot find them.
+    # .pc file names them, and pkg-config refuses the library when it cannot find them. They are read from
+    # the installed kegs: recursive_dependencies merges a formula reached both as a test dependency and as a
+    # run-time one (xorgproto, under cairo's libx11) into a test dependency, and so leaves it out.
     deps.reject(&:test?).each do |dependency|
-      dependency.to_formula.recursive_dependencies.reject { |inner| inner.build? || inner.test? }.each do |inner|
+      dependency.to_formula.runtime_dependencies.each do |inner|
         ENV.append_path "PKG_CONFIG_PATH", inner.to_formula.opt_lib/"pkgconfig"
         ENV.append_path "PKG_CONFIG_PATH", inner.to_formula.opt_share/"pkgconfig"
       end
