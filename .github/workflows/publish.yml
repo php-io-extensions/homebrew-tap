@@ -55,7 +55,6 @@ jobs:
       # The way a user gets them: downloaded from the release, checked against the formula, never compiled
       - name: Install the formulae from the uploaded bottles
         run: |
-          brew update --quiet
           brew tap shivammathur/php
           brew trust --tap shivammathur/php
           # A formula for Homebrew's PHP installs no PHP, and its test needs one

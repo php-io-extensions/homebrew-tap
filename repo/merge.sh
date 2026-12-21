@@ -16,6 +16,10 @@ ROOT="$(cd "$HERE/.." && pwd -P)"
 
 export HOMEBREW_NO_ENV_HINTS=1
 
+# A runner image can carry a Homebrew older than the formulae, which use newer DSL such as write_file.
+# Updated before this checkout is tapped, so the update leaves the checkout alone.
+brew update --quiet
+
 # Homebrew writes a bottle block only into a formula of a tap it knows: this checkout is that tap
 TAP_DIR="$(brew --repository "$TAP")"
 if [ ! -e "$TAP_DIR" ]; then
