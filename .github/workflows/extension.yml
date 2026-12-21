@@ -85,6 +85,10 @@ jobs:
           EXTENSION_SOURCE: ${{ github.workspace }}/source
         run: ./extensions/build.sh "$EXTENSION" "${{ matrix.series }}"
 
+      - name: Select Lavapipe for headless Vulkan tests
+        if: env.EXTENSION == 'vulkan'
+        run: bash source/scripts/ci-lavapipe.sh
+
       - name: Run the extension's suite on each PHP
         run: ./extensions/test.sh "$GITHUB_WORKSPACE/source" "${{ matrix.series }}"
 
