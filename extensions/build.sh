@@ -68,6 +68,28 @@ fi
 SHA256="$(shasum -a 256 "$WORK/source.tar.gz" | awk '{ print $1 }')"
 
 mkdir -p "$OUT/Formula" "$TAP_DIR/Formula"
+# Homebrew core has no libyuv. Each runner needs it before --build-bottle
+# can resolve the extension. Only one PHP job per OS uploads the library.
+if [ "$EXTENSION" = yuv ]; then
+    runner="macos-$(sw_vers -productVersion | cut -d. -f1)"
+    os="$(awk -v runner="$runner" '$2 == runner {print $1}' "$ROOT/releases")"
+    if grep -q "arm64_${os}:" "$ROOT/Formula/libyuv.rb"; then
+        brew install --force-bottle "$TAP/libyuv"
+    else
+        brew install --build-bottle "$TAP/libyuv"
+        if [ "$PHP_SERIES" = "$(awk 'NR == 1 { print $1 }' "$ROOT/php-series")" ]; then
+            brew test "$TAP/libyuv"
+            lib_version="$(brew list --versions "$TAP/libyuv" | awk '{print $2}')"
+            # As with extension formulae, merge.sh adds the bottle block.
+            ruby -e 'print File.read(ARGV[0]).sub(/^  bottle do\n.*?^  end\n\n/m, "")' \
+                "$ROOT/Formula/libyuv.rb" > "$OUT/Formula/libyuv.rb"
+            (cd "$OUT" && brew bottle --json --no-rebuild \
+                --root-url "https://github.com/php-io-extensions/homebrew-tap/releases/download/libyuv-$lib_version" \
+                "$TAP/libyuv")
+        fi
+    fi
+fi
+
 ruby "$HERE/formula.rb" "$WORK/source" "$URL" "$SHA256" "$PHP_SERIES" "$TAP_DIR/Formula" > "$WORK/written"
 VERSION="$(sed -n 1p "$WORK/written")"
 read -r -a FORMULAE < <(sed -n 2p "$WORK/written")
