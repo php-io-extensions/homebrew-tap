@@ -33,6 +33,7 @@ It is the macOS counterpart of [php-io-extensions/apt](https://github.com/php-io
 | [glslang](https://github.com/php-io-extensions/glslang) | 0.12.0 | `php8.x-glslang`, `php8.x-zts-glslang` | glslang's C API bound 1:1: GLSL and HLSL compiled to SPIR-V. Installs `glslang` with it | Shaders, GPU |
 | [blend2d](https://github.com/php-io-extensions/blend2d) | 0.12.1 | `php8.x-blend2d`, `php8.x-zts-blend2d` | Blend2D 0.22.0's C API bound 1:1: a 2D vector engine with JIT-compiled pipelines, text, image codecs and multi-threaded rendering. The library is compiled in | 2D graphics |
 | [appkit](https://github.com/php-io-extensions/appkit) | 0.12.1 | `php8.x-appkit`, `php8.x-zts-appkit` | AppKit and the CoreFoundation run loop it runs on, bound 1:1 as classes named after their native counterparts | UI, windowing |
+| [avkit](https://github.com/php-io-extensions/avkit) | 0.12.0 | `php8.x-avkit`, `php8.x-zts-avkit` | AVFoundation, AVFAudio, AVKit, CoreMedia and CoreVideo bindings for playback, decoding and audio processing. macOS supplies the frameworks | Audio, video |
 | [metal](https://github.com/php-io-extensions/metal) | 0.12.0 | `php8.x-metal`, `php8.x-zts-metal` | Metal and `CAMetalLayer` bound 1:1, as classes named after their native counterparts | GPU, 3D graphics |
 | [freetype](https://github.com/php-io-extensions/freetype) | 0.12.0 | `php8.x-freetype`, `php8.x-zts-freetype` | FreeType 2 bound 1:1: faces, sizes, SFNT tables, glyph loading and rendering. Installs `freetype` with it | Fonts and text |
 | [fontconfig](https://github.com/php-io-extensions/fontconfig) | 0.12.1 | `php8.x-fontconfig`, `php8.x-zts-fontconfig` | fontconfig bound 1:1: configuration, patterns, matching, sorting, listing, charsets, langsets and caches, and the fcfreetype calls when ext-freetype is loaded. Installs `fontconfig` with it | Fonts and text |
@@ -68,6 +69,15 @@ A set's extensions come from this tap too, and Homebrew loads them only from a t
 brew trust php-io-extensions/tap
 brew install php-io-extensions/tap/php8.4-zts-extended
 ```
+
+For `mackit`, choose the command that matches your [PHP installation](#1-choose-the-php). Replace `8.4` with `8.5` or `8.6` as needed.
+
+```bash
+brew install php-io-extensions/tap/php8.4-mackit      # Homebrew's PHP
+brew install php-io-extensions/tap/php8.4-zts-mackit  # thread-safe PHP
+```
+
+If you only need AVKit, install `php8.4-avkit` or `php8.4-zts-avkit` from the tap. AVKit uses the PHP `appkit` extension only for testing.
 
 A set depends on its extensions without pinning a version, so `brew upgrade` brings each one's new releases. What a set holds is written in [`sets/`](sets), one file per set. The `extended` set uses kqueue where APT uses epoll. The macOS-only [`mackit` set](sets/mackit) becomes available for each PHP build once all five extension formulae are in the tap.
 
