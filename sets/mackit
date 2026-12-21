@@ -1,0 +1,5 @@
+# Module names go here. The generator maps spirv_cross to the spirv-cross formula.
+version 1
+summary macOS UI, media, graphics and POSIX extensions
+nts appkit avkit metal posi spirv_cross
+zts appkit avkit metal posi spirv_cross

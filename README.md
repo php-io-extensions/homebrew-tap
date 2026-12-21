@@ -59,6 +59,8 @@ A set is one formula that installs several extensions for one PHP, each enabled:
 |---|---|---|
 | `php8.x-zts-extended` | the thread-safe PHP | parallel, kqueue, multicurl, posi |
 | `php8.x-extended` | Homebrew's PHP | kqueue, multicurl, posi. parallel does not load in a PHP without thread safety |
+| `php8.x-mackit` | Homebrew's PHP | appkit, avkit, metal, posi, spirv-cross |
+| `php8.x-zts-mackit` | the thread-safe PHP | appkit, avkit, metal, posi, spirv-cross |
 
 A set's extensions come from this tap too, and Homebrew loads them only from a tap that is trusted. Naming the set with the tap in front trusts the set alone, and the install is refused at its first extension. Trust the tap first:
 
@@ -67,7 +69,7 @@ brew trust php-io-extensions/tap
 brew install php-io-extensions/tap/php8.4-zts-extended
 ```
 
-A set depends on its extensions without pinning a version, so `brew upgrade` brings each one's new releases. What a set holds is written in [`sets/`](sets), one file per set. They are the sets of the apt repository, with kqueue where apt has epoll.
+A set depends on its extensions without pinning a version, so `brew upgrade` brings each one's new releases. What a set holds is written in [`sets/`](sets), one file per set. The `extended` set uses kqueue where APT uses epoll. The macOS-only [`mackit` set](sets/mackit) becomes available for each PHP build once all five extension formulae are in the tap.
 
 To see what the tap carries right now:
 
