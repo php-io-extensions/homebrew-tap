@@ -76,8 +76,8 @@ mkdir -p "$OUT/Formula" "$TAP_DIR/Formula"
 # Homebrew core has no libyuv. Each runner needs it before --build-bottle
 # can resolve the extension. Only one PHP job per OS uploads the library.
 if [ "$EXTENSION" = yuv ]; then
-    runner="macos-$(sw_vers -productVersion | cut -d. -f1)"
-    os="$(awk -v runner="$runner" '$2 == runner {print $1}' "$ROOT/releases")"
+    major="$(sw_vers -productVersion | cut -d. -f1)"
+    os="$(awk -v suffix="macos-$major" '$2 ~ (suffix "$") {print $1}' "$ROOT/releases")"
     if grep -q "arm64_${os}:" "$ROOT/Formula/libyuv.rb"; then
         brew install --force-bottle "$TAP/libyuv"
     else
