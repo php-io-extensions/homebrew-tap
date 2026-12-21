@@ -27,6 +27,10 @@ export HOMEBREW_NO_INSTALL_CLEANUP=1 HOMEBREW_NO_ENV_HINTS=1 HOMEBREW_NO_AUTOREM
 read -r SYSTEM_PHP ZTS_PHP < <(awk -v series="$PHP_SERIES" '$1 == series { print $2, $3 }' "$ROOT/php-series") \
     || { echo "$PHP_SERIES is not listed in $ROOT/php-series" >&2; exit 1; }
 
+# A runner image can carry a Homebrew older than the tap's formulae, which use newer bottle DSL.
+# Updated before this checkout is tapped, so the update leaves the checkout alone.
+brew update --quiet
+
 # Homebrew bottles a formula only from a tap it knows: this checkout is that tap
 TAP_DIR="$(brew --repository "$TAP")"
 if [ ! -e "$TAP_DIR" ]; then

@@ -31,6 +31,7 @@ jobs:
       # Homebrew installs a formula only from a tap it knows: this checkout is that tap
       - name: Tap this checkout
         run: |
+          brew update --quiet
           tap_dir="$(brew --repository php-io-extensions/tap)"
           mkdir -p "$(dirname "$tap_dir")"
           ln -s "$GITHUB_WORKSPACE" "$tap_dir"
