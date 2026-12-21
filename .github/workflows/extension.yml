@@ -83,6 +83,7 @@ jobs:
       - name: Build, bottle and install from the bottles
         env:
           EXTENSION_SOURCE: ${{ github.workspace }}/source
+          EXTENSION_REPOSITORY: ${{ needs.plan.outputs.repository }}
         run: ./extensions/build.sh "$EXTENSION" "${{ matrix.series }}"
 
       - name: Select Lavapipe for headless Vulkan tests
@@ -92,7 +93,6 @@ jobs:
       - name: Run the extension's suite on each PHP
         run: ./extensions/test.sh "$GITHUB_WORKSPACE/source" "${{ matrix.series }}"
 
-      # dist/ is written only for a commit GitHub has, so a practice build uploads nothing and fails here
       - uses: actions/upload-artifact@v4
         with:
           name: bottles-${{ matrix.release.name }}-${{ matrix.series }}

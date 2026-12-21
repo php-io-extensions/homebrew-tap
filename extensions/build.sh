@@ -53,11 +53,16 @@ SOURCE="$ROOT/../$EXTENSION"
 git clone --quiet "${EXTENSION_SOURCE:-$SOURCE}" "$WORK/source"
 git -C "$WORK/source" checkout --quiet "$REF"
 COMMIT="$(git -C "$WORK/source" rev-parse HEAD)"
-REPOSITORY="${UPSTREAM:-$(ruby -rjson -e 'print JSON.parse(File.read(ARGV[0])).fetch("name")' "$WORK/source/composer.json")}"
+# Use the repository checked out by Actions. Its name can differ from the Composer package.
+REPOSITORY="${EXTENSION_REPOSITORY:-${UPSTREAM:-$(ruby -rjson -e 'print JSON.parse(File.read(ARGV[0])).fetch("name")' "$WORK/source/composer.json")}}"
 export REPOSITORY
 
 URL="https://github.com/$REPOSITORY/archive/$COMMIT.tar.gz"
-if ! curl -fsSL -o "$WORK/source.tar.gz" "$URL"; then
+if ! curl -fsSL --retry 3 -o "$WORK/source.tar.gz" "$URL"; then
+    if [ -n "${EXTENSION_REPOSITORY:-}" ]; then
+        echo "Cannot publish without the source archive: $URL" >&2
+        exit 1
+    fi
     OUT="$ROOT/practice"
     mkdir -p "$OUT"
     git -C "$WORK/source" archive --format=tar.gz --prefix="$EXTENSION-$COMMIT/" -o "$OUT/$EXTENSION-$COMMIT.tar.gz" HEAD
