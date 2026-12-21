@@ -7,6 +7,7 @@
 [![Releases](https://img.shields.io/badge/macOS-15_Sequoia_|_26_Tahoe-000000?style=flat-square&logo=apple&logoColor=white)](releases)
 [![CPUs](https://img.shields.io/badge/CPUs-Apple_silicon-blue?style=flat-square)](#what-is-published)
 [![PHP](https://img.shields.io/badge/PHP-8.4_|_8.5_|_8.6-777bb4?style=flat-square&logo=php&logoColor=white)](php-series)
+[![Extensions](https://img.shields.io/badge/extensions-22_published-2ea44f?style=flat-square)](#what-is-published)
 </div>
 
 Every php-io-extension is a C extension. [PIE](https://github.com/php/pie) installs one by compiling it on the machine it will run on, which means a compiler, the PHP headers and the library's development files on every machine, and another build for every update.
@@ -23,30 +24,30 @@ It is the macOS counterpart of [php-io-extensions/apt](https://github.com/php-io
 
 ## What is published
 
-| Extension | Version | Formulae | What it is |
-|---|---|---|---|
-| [kqueue](https://github.com/php-io-extensions/kqueue) | 0.12.0 | `php8.x-kqueue`, `php8.x-zts-kqueue` | `kqueue(2)` bound 1:1: `kqueue()`, `kevent()`, `kevent64()`, `EV_SET()`, `EV_SET64()` |
-| [multicurl](https://github.com/php-io-extensions/multicurl) | 0.12.0 | `php8.x-multicurl`, `php8.x-zts-multicurl` | libcurl's multi socket API bound 1:1 into PHP on top of ext-curl handles |
-| [posi](https://github.com/php-io-extensions/posi) | 0.12.0 | `php8.x-posi`, `php8.x-zts-posi` | POSIX descriptors, paths, processes and termios, with native buffers for `ioctl()` structs |
-| [ftdi](https://github.com/php-io-extensions/ftdi) | 0.12.0 | `php8.x-ftdi`, `php8.x-zts-ftdi` | libftdi1 bound into PHP: FTDI USB devices, MPSSE, async transfers and EEPROM. Installs `libftdi` and `libusb` with it |
-| [glslang](https://github.com/php-io-extensions/glslang) | 0.12.0 | `php8.x-glslang`, `php8.x-zts-glslang` | glslang's C API bound 1:1: GLSL and HLSL compiled to SPIR-V. Installs `glslang` with it |
-| [blend2d](https://github.com/php-io-extensions/blend2d) | 0.12.1 | `php8.x-blend2d`, `php8.x-zts-blend2d` | Blend2D 0.22.0's C API bound 1:1: a 2D vector engine with JIT-compiled pipelines, text, image codecs and multi-threaded rendering. The library is compiled in |
-| [appkit](https://github.com/php-io-extensions/appkit) | 0.12.1 | `php8.x-appkit`, `php8.x-zts-appkit` | AppKit and the CoreFoundation run loop it runs on, bound 1:1 as classes named after their native counterparts |
-| [metal](https://github.com/php-io-extensions/metal) | 0.12.0 | `php8.x-metal`, `php8.x-zts-metal` | Metal and `CAMetalLayer` bound 1:1, as classes named after their native counterparts |
-| [freetype](https://github.com/php-io-extensions/freetype) | 0.12.0 | `php8.x-freetype`, `php8.x-zts-freetype` | FreeType 2 bound 1:1: faces, sizes, SFNT tables, glyph loading and rendering. Installs `freetype` with it |
-| [fontconfig](https://github.com/php-io-extensions/fontconfig) | 0.12.1 | `php8.x-fontconfig`, `php8.x-zts-fontconfig` | fontconfig bound 1:1: configuration, patterns, matching, sorting, listing, charsets, langsets and caches, and the fcfreetype calls when ext-freetype is loaded. Installs `fontconfig` with it |
-| [pixman](https://github.com/php-io-extensions/pixman) | 0.12.0 | `php8.x-pixman`, `php8.x-zts-pixman` | pixman (0.42.2 or newer) bound 1:1, the pixel-manipulation library under cairo. Installs `pixman` with it |
-| [lvgl](https://github.com/php-io-extensions/lvgl) | 0.12.0 | `php8.x-lvgl`, `php8.x-zts-lvgl` | LVGL 9.6.0 bound 1:1: displays with caller-owned buffers, the software renderer's draw calls, vector graphics and the canvas widget. The library is compiled in; installs `freetype`, `jpeg-turbo` and `libpng` with it |
-| [cairo](https://github.com/php-io-extensions/cairo) | 0.12.0 | `php8.x-cairo`, `php8.x-zts-cairo` | cairo (1.18.0 or newer) bound 1:1. Installs `cairo`, `freetype` and `libpng` with it |
-| [glfw](https://github.com/php-io-extensions/glfw) | 0.12.0 | `php8.x-glfw`, `php8.x-zts-glfw` | GLFW 3.4 bound 1:1: monitors, windows, hints, callbacks, events, contexts, Vulkan surfaces and native handles. Installs `glfw` with it |
-| [spirv-cross](https://github.com/php-io-extensions/spirv-cross) | 0.12.0 | `php8.x-spirv-cross`, `php8.x-zts-spirv-cross` | SPIRV-Cross's C API bound 1:1: SPIR-V reflected and cross-compiled to MSL, GLSL and HLSL. Installs `spirv-cross` with it |
-| [vulkan](https://github.com/php-io-extensions/vulkan) | 0.12.0 | `php8.x-vulkan`, `php8.x-zts-vulkan` | Vulkan bound 1:1: devices, memory, pipelines, commands and swapchains. Installs `vulkan-loader` and `molten-vk` with it |
-| [gstreamer](https://github.com/php-io-extensions/gstreamer) | 0.12.0 | `php8.x-gstreamer`, `php8.x-zts-gstreamer` | GStreamer 1.24 bound 1:1: core, app, video, audio and pbutils. Installs `gstreamer`, `glib` and `gettext` with it |
-| [miniaudio](https://github.com/php-io-extensions/miniaudio) | 0.12.0 | `php8.x-miniaudio`, `php8.x-zts-miniaudio` | miniaudio 0.11.26 bound 1:1. The library is compiled in |
-| [box2d](https://github.com/php-io-extensions/box2d) | 0.12.0 | `php8.x-box2d`, `php8.x-zts-box2d` | Box2D 3.3.0 bound 1:1. The library is compiled in |
-| [open-gl](https://github.com/php-io-extensions/open-gl) | 0.12.0 | `php8.x-opengl`, `php8.x-zts-opengl` | The OpenGL 4.1 core / OpenGL ES 3 calls both dialects share, bound 1:1, with CGL on macOS |
-| [yuv](https://github.com/php-io-extensions/yuv) | 0.12.0 | `php8.x-yuv`, `php8.x-zts-yuv` | libyuv bound 1:1, plane pointers as integer addresses. Installs `libyuv` with it, which this tap builds (release `libyuv-1993`) because Homebrew has none |
-| [parallel](https://github.com/krakjoe/parallel) | 1.2.16 | `php8.x-zts-parallel` | Threads for PHP, by Joe Watkins. Built from its own repository, and for the thread-safe PHP only, which it requires |
+| Extension | Version | Formulae | What it is | Used for |
+|---|---|---|---|---|
+| [kqueue](https://github.com/php-io-extensions/kqueue) | 0.12.0 | `php8.x-kqueue`, `php8.x-zts-kqueue` | `kqueue(2)` bound 1:1: `kqueue()`, `kevent()`, `kevent64()`, `EV_SET()`, `EV_SET64()` | Event loops |
+| [multicurl](https://github.com/php-io-extensions/multicurl) | 0.12.0 | `php8.x-multicurl`, `php8.x-zts-multicurl` | libcurl's multi socket API bound 1:1 into PHP on top of ext-curl handles | Networking, event loops |
+| [posi](https://github.com/php-io-extensions/posi) | 0.12.0 | `php8.x-posi`, `php8.x-zts-posi` | POSIX descriptors, paths, processes and termios, with native buffers for `ioctl()` structs | System, hardware |
+| [ftdi](https://github.com/php-io-extensions/ftdi) | 0.12.0 | `php8.x-ftdi`, `php8.x-zts-ftdi` | libftdi1 bound into PHP: FTDI USB devices, MPSSE, async transfers and EEPROM. Installs `libftdi` and `libusb` with it | Hardware |
+| [glslang](https://github.com/php-io-extensions/glslang) | 0.12.0 | `php8.x-glslang`, `php8.x-zts-glslang` | glslang's C API bound 1:1: GLSL and HLSL compiled to SPIR-V. Installs `glslang` with it | Shaders, GPU |
+| [blend2d](https://github.com/php-io-extensions/blend2d) | 0.12.1 | `php8.x-blend2d`, `php8.x-zts-blend2d` | Blend2D 0.22.0's C API bound 1:1: a 2D vector engine with JIT-compiled pipelines, text, image codecs and multi-threaded rendering. The library is compiled in | 2D graphics |
+| [appkit](https://github.com/php-io-extensions/appkit) | 0.12.1 | `php8.x-appkit`, `php8.x-zts-appkit` | AppKit and the CoreFoundation run loop it runs on, bound 1:1 as classes named after their native counterparts | UI, windowing |
+| [metal](https://github.com/php-io-extensions/metal) | 0.12.0 | `php8.x-metal`, `php8.x-zts-metal` | Metal and `CAMetalLayer` bound 1:1, as classes named after their native counterparts | GPU, 3D graphics |
+| [freetype](https://github.com/php-io-extensions/freetype) | 0.12.0 | `php8.x-freetype`, `php8.x-zts-freetype` | FreeType 2 bound 1:1: faces, sizes, SFNT tables, glyph loading and rendering. Installs `freetype` with it | Fonts and text |
+| [fontconfig](https://github.com/php-io-extensions/fontconfig) | 0.12.1 | `php8.x-fontconfig`, `php8.x-zts-fontconfig` | fontconfig bound 1:1: configuration, patterns, matching, sorting, listing, charsets, langsets and caches, and the fcfreetype calls when ext-freetype is loaded. Installs `fontconfig` with it | Fonts and text |
+| [pixman](https://github.com/php-io-extensions/pixman) | 0.12.0 | `php8.x-pixman`, `php8.x-zts-pixman` | pixman (0.42.2 or newer) bound 1:1, the pixel-manipulation library under cairo. Installs `pixman` with it | 2D graphics |
+| [lvgl](https://github.com/php-io-extensions/lvgl) | 0.12.0 | `php8.x-lvgl`, `php8.x-zts-lvgl` | LVGL 9.6.0 bound 1:1: displays with caller-owned buffers, the software renderer's draw calls, vector graphics and the canvas widget. The library is compiled in; installs `freetype`, `jpeg-turbo` and `libpng` with it | UI, 2D graphics |
+| [cairo](https://github.com/php-io-extensions/cairo) | 0.12.0 | `php8.x-cairo`, `php8.x-zts-cairo` | cairo (1.18.0 or newer) bound 1:1. Installs `cairo`, `freetype` and `libpng` with it | 2D graphics |
+| [glfw](https://github.com/php-io-extensions/glfw) | 0.12.0 | `php8.x-glfw`, `php8.x-zts-glfw` | GLFW 3.4 bound 1:1: monitors, windows, hints, callbacks, events, contexts, Vulkan surfaces and native handles. Installs `glfw` with it | Windowing, input |
+| [spirv-cross](https://github.com/php-io-extensions/spirv-cross) | 0.12.0 | `php8.x-spirv-cross`, `php8.x-zts-spirv-cross` | SPIRV-Cross's C API bound 1:1: SPIR-V reflected and cross-compiled to MSL, GLSL and HLSL. Installs `spirv-cross` with it | Shaders, GPU |
+| [vulkan](https://github.com/php-io-extensions/vulkan) | 0.12.0 | `php8.x-vulkan`, `php8.x-zts-vulkan` | Vulkan bound 1:1: devices, memory, pipelines, commands and swapchains. Installs `vulkan-loader` and `molten-vk` with it | GPU, 3D graphics |
+| [gstreamer](https://github.com/php-io-extensions/gstreamer) | 0.12.0 | `php8.x-gstreamer`, `php8.x-zts-gstreamer` | GStreamer 1.24 bound 1:1: core, app, video, audio and pbutils. Installs `gstreamer`, `glib` and `gettext` with it | Audio, video |
+| [miniaudio](https://github.com/php-io-extensions/miniaudio) | 0.12.0 | `php8.x-miniaudio`, `php8.x-zts-miniaudio` | miniaudio 0.11.26 bound 1:1. The library is compiled in | Audio |
+| [box2d](https://github.com/php-io-extensions/box2d) | 0.12.0 | `php8.x-box2d`, `php8.x-zts-box2d` | Box2D 3.3.0 bound 1:1. The library is compiled in | Physics |
+| [open-gl](https://github.com/php-io-extensions/open-gl) | 0.12.0 | `php8.x-opengl`, `php8.x-zts-opengl` | The OpenGL 4.1 core / OpenGL ES 3 calls both dialects share, bound 1:1, with CGL on macOS | GPU, 3D graphics |
+| [yuv](https://github.com/php-io-extensions/yuv) | 0.12.0 | `php8.x-yuv`, `php8.x-zts-yuv` | libyuv bound 1:1, plane pointers as integer addresses. Installs `libyuv` with it, which this tap builds (release `libyuv-1993`) because Homebrew has none | Video |
+| [parallel](https://github.com/krakjoe/parallel) | 1.2.16 | `php8.x-zts-parallel` | Threads for PHP, by Joe Watkins. Built from its own repository, and for the thread-safe PHP only, which it requires | Concurrency |
 
 All are out for every macOS release and PHP series below, for Homebrew's PHP and the thread-safe PHP, except parallel, which is for the thread-safe PHP alone.
 
