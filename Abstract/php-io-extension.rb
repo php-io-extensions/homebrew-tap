@@ -62,12 +62,18 @@ class PhpIoExtension < Formula
     # .pc file names them, and pkg-config refuses the library when it cannot find them. They are read from
     # the installed kegs: recursive_dependencies merges a formula reached both as a test dependency and as a
     # run-time one (xorgproto, under cairo's libx11) into a test dependency, and so leaves it out.
+    # The compiler shim drops every -I and -L into a keg whose formula HOMEBREW_DEPENDENCIES does not name,
+    # and Homebrew names there only the formula's own dependencies, not what a build dependency depends on:
+    # cairo's headers include freetype's ft2build.h, from a keg the shim would hide. They are named there too.
+    named = ENV.fetch("HOMEBREW_DEPENDENCIES", "").split(",")
     deps.reject(&:test?).each do |dependency|
       dependency.to_formula.runtime_dependencies.each do |inner|
         ENV.append_path "PKG_CONFIG_PATH", inner.to_formula.opt_lib/"pkgconfig"
         ENV.append_path "PKG_CONFIG_PATH", inner.to_formula.opt_share/"pkgconfig"
+        named << inner.name
       end
     end
+    ENV["HOMEBREW_DEPENDENCIES"] = named.uniq.join(",")
 
     ENV["PHP_AUTOCONF"] = Formula["autoconf"].opt_bin/"autoconf"
     ENV["PHP_AUTOHEADER"] = Formula["autoconf"].opt_bin/"autoheader"
