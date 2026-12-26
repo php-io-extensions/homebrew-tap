@@ -2,21 +2,22 @@
 # frozen_string_literal: true
 
 # Written by extensions/formula.rb from php-io-extensions/posi. Not edited by hand.
-# Homebrew also loads the copy of this file kept with the installed formula, so the path starts at the tap
-require Tap.fetch("php-io-extensions/tap").path.join("Abstract/php-io-extension").to_s
+# The tap's copy, beside this file. Homebrew also loads the copy of this file kept with the installed
+# formula, which has none beside it: that one takes the published tap's.
+abstract = File.expand_path("../Abstract/php-io-extension.rb", __dir__)
+require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").path.join("Abstract/php-io-extension").to_s
 
 class Php85Posi < PhpIoExtension
   desc "PHP bindings of POSIX descriptors, paths, processes and termios, with native buffers for ioctl() structs, for PHP 8.5"
   homepage "https://github.com/php-io-extensions/posi"
-  url "https://github.com/php-io-extensions/posi/archive/b2a56db89bef36bc38584d191ad94ac907a9dbbe.tar.gz"
-  version "0.12.0"
-  sha256 "8b92b05feedc01ba4b316b126e68c6e5bd97789edcad281c92daabf4751f2174"
+  url "https://github.com/php-io-extensions/posi/archive/373049ab534d8805844856e6a6742359e6f37b14.tar.gz"
+  version "0.12.1"
+  sha256 "acb625504b4e74362309f1d1230e57982baf2841a968df5044e762105ca6729c"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/posi-0.12.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "87cb56f3571772e2e4e32480f9eb880a58d35ed021f9a784d8dbff9383fc3d25"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "a1f2a058a3e97d75b7ea8785f402eea22763ebbf39c8d6d00e2e96d848dcfed0"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/posi-0.12.1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "6c3d727bd557cc39eb5dbdd99854edbffbe585f4f8d31b5061e79e19ef1da801"
   end
 
   php_extension "posi", series: "8.5", php: "php@8.5", zts: false,
