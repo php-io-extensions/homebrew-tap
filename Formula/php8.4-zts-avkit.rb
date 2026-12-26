@@ -10,15 +10,16 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php84ZtsAvkit < PhpIoExtension
   desc "1:1 PHP bindings of AVFoundation, AVFAudio, AVKit, CoreMedia and CoreVideo, as classes and functions named after their native counterparts, for PHP 8.4, thread safe (ZTS)"
   homepage "https://github.com/php-io-extensions/avkit"
-  url "https://github.com/php-io-extensions/avkit/archive/7c4be03cb613d15f3869942214e80229af2e7ab4.tar.gz"
-  version "0.12.0"
-  sha256 "100091095756fac66e8d1bdd16c5b683430597ffead421dd6a0fc0637f380bfc"
+  url "https://github.com/php-io-extensions/avkit/archive/66e74a785796fb79e5f9b42b8bede5e34bd141bd.tar.gz"
+  version "0.12.2"
+  sha256 "4c19817cbbb2443b71dc0541e7d88d0f84a8b75d577cdb794932db94f877bd18"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/avkit-0.12.0"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:   "66268aae9bf129a0947ed1f21fccc9f91db7326fa05c8b64908f50959941d3ba"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "03ee8ebf1dafe6f3ac66c2e119e71b75c955344d7ec3071c86a06393cf5da675"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/avkit-0.12.2"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "30ed903b56bbd10f468eb4237a21bdc6ff795581b6601b81010cb30940387b18"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "5d3f9cedaa4105ab04abbca7313fb523f8c07f86ffbc780995818d3b774d5700"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "800d54af255327927356fac453afa3892f2d187b6937ac8d9f1e7c0cea722cd1"
   end
 
   php_extension "avkit", series: "8.4", php: "shivammathur/php/php@8.4-zts", zts: true,
