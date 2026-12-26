@@ -20,8 +20,13 @@ export HOMEBREW_NO_ENV_HINTS=1
 # Updated before this checkout is tapped, so the update leaves the checkout alone.
 brew update --quiet
 
-# Homebrew writes a bottle block only into a formula of a tap it knows: this checkout is that tap
+# Homebrew writes a bottle block only into a formula of a tap it knows: this checkout is that tap. In a
+# workflow the runner may already have the published tap installed; it is set aside here and put back
+# by the workflow's last step (repo/tap-checkout.sh).
 TAP_DIR="$(brew --repository "$TAP")"
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+    bash "$HERE/tap-checkout.sh" use "$TAP"
+fi
 if [ ! -e "$TAP_DIR" ]; then
     mkdir -p "$(dirname "$TAP_DIR")"
     ln -s "$ROOT" "$TAP_DIR"

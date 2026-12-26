@@ -15,8 +15,8 @@ concurrency:
 
 jobs:
   sets:
-    # The newest macOS in releases, which installs the bottles of every release
-    runs-on: blacksmith-6vcpu-macos-26
+    # The newest macOS in releases (its runner label there), which installs the bottles of every release
+    runs-on: home-goldengate
     permissions:
       contents: write
     env:
@@ -32,9 +32,7 @@ jobs:
       - name: Tap this checkout
         run: |
           brew update --quiet
-          tap_dir="$(brew --repository php-io-extensions/tap)"
-          mkdir -p "$(dirname "$tap_dir")"
-          ln -s "$GITHUB_WORKSPACE" "$tap_dir"
+          bash repo/tap-checkout.sh use
           brew tap shivammathur/php
           brew trust --tap php-io-extensions/tap shivammathur/php
           # A set for Homebrew's PHP installs no PHP, and its test needs one
@@ -60,3 +58,8 @@ jobs:
           git commit -m "Sets: $(tr '\n' ' ' < sets-written)from run $GITHUB_RUN_ID"
           git pull --rebase origin main
           git push origin HEAD:main
+
+      # The runner is kept between jobs: the next one finds the tap as users have it.
+      - name: Give Homebrew its own tap back
+        if: ${{ always() }}
+        run: bash repo/tap-checkout.sh restore

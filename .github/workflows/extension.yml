@@ -1,4 +1,4 @@
-# Builds one extension's bottles for every macOS release and PHP series, then publishes them.
+# Builds one extension's bottles for every PHP series, on the oldest macOS release or on each, then publishes them.
 # Started by a tag in the extension's repository (see extensions/tag-workflow.yml), or by hand.
 name: Extension
 run-name: ${{ github.event.client_payload.extension || inputs.extension }} ${{ github.event.client_payload.ref || inputs.ref }}
@@ -15,7 +15,7 @@ on:
         description: Tag, branch or commit to build, such as v0.12.0
         required: true
       releases:
-        description: macOS releases to build for, separated by spaces, such as tahoe. Empty for all of them
+        description: macOS releases to build for, separated by spaces, such as tahoe. Empty for the extension's own choice (the oldest release, or every release where its composer.json asks for per-release bottles)
         required: false
 
 env:
@@ -25,7 +25,7 @@ env:
 jobs:
   plan:
     name: Plan
-    runs-on: blacksmith-4vcpu-ubuntu-2404
+    runs-on: ubuntu-24.04
     outputs:
       series: ${{ steps.read.outputs.series }}
       releases: ${{ steps.read.outputs.releases }}
@@ -35,14 +35,36 @@ jobs:
       - uses: actions/checkout@v4
       - id: read
         env:
+          GH_TOKEN: ${{ github.token }}
           RELEASES: ${{ inputs.releases }}
         run: |
           listed="$(awk '{ print $1 }' releases)"
-          for release in ${RELEASES:-$listed}; do
+          for release in $RELEASES; do
             grep -qx "$release" <<< "$listed" || { echo "$release is not listed in releases" >&2; exit 1; }
           done
-          echo "series=[$(awk '{ printf "%s\"%s\"", (NR > 1 ? "," : ""), $1 }' php-series)]" >> "$GITHUB_OUTPUT"
-          wanted="$(tr '\n' ' ' <<< "${RELEASES:-$listed}")"
+          echo "series=$(awk '{ printf "%s%s", (NR > 1 ? " " : ""), $1 }' php-series)" >> "$GITHUB_OUTPUT"
+          # An extension kept outside this organization is listed in extensions/upstream with its repository
+          upstream="$(awk -v extension="$EXTENSION" '$1 == extension { print $2 }' extensions/upstream)"
+          repository="${upstream:-$GITHUB_REPOSITORY_OWNER/$EXTENSION}"
+          echo "repository=$repository" >> "$GITHUB_OUTPUT"
+
+          # A newer macOS installs a bottle built on an older one, so an extension is built once, on
+          # the oldest release listed, and that bottle serves every release. An extension that binds
+          # what only a newer SDK has says so in its composer.json, with
+          # extra.venusian.system.brew.bottles set to "per-release", and is built on each release.
+          # Releases named by hand are built as named.
+          if [ -n "$RELEASES" ]; then
+            wanted="$RELEASES"
+          else
+            bottles="$(gh api -H 'Accept: application/vnd.github.raw' "repos/$repository/contents/composer.json?ref=$REF" \
+              | jq -r '.extra.venusian.system.brew.bottles // "oldest"')"
+            case "$bottles" in
+              per-release) wanted="$(tr '\n' ' ' <<< "$listed")" ;;
+              oldest)      wanted="$(sed -n 1p <<< "$listed")" ;;
+              *)           echo "extra.venusian.system.brew.bottles is \"$bottles\": it is \"per-release\" or left out" >&2; exit 1 ;;
+            esac
+            echo "$EXTENSION builds on: $wanted" | tee -a "$GITHUB_STEP_SUMMARY"
+          fi
           runners="$(awk -v wanted="$wanted" '
             BEGIN { split(wanted, names, " "); for (i in names) want[names[i]] = 1 }
             want[$1] { printf "%s{\"name\":\"%s\",\"runner\":\"%s\"}", (count++ ? "," : ""), $1, $2 }
@@ -55,19 +77,22 @@ jobs:
             END { print runner }
           ' releases)"
           echo "newest=$newest" >> "$GITHUB_OUTPUT"
-          # An extension kept outside this organization is listed in extensions/upstream with its repository
-          upstream="$(awk -v extension="$EXTENSION" '$1 == extension { print $2 }' extensions/upstream)"
-          echo "repository=${upstream:-$GITHUB_REPOSITORY_OWNER/$EXTENSION}" >> "$GITHUB_OUTPUT"
 
+  # One job per macOS release, every PHP series inside it: a job is one runner to start and at
+  # least one billed minute, and what each series needs first (Homebrew updated, the PHPs and the
+  # libraries they share installed) is done once for all of them.
   build:
-    name: ${{ matrix.release.name }} PHP ${{ matrix.series }}
+    name: ${{ matrix.release.name }}
     needs: plan
     runs-on: ${{ matrix.release.runner }}
     strategy:
       fail-fast: false
       matrix:
         release: ${{ fromJSON(needs.plan.outputs.releases) }}
-        series: ${{ fromJSON(needs.plan.outputs.series) }}
+    env:
+      SERIES: ${{ needs.plan.outputs.series }}
+      HOMEBREW_NO_INSTALL_CLEANUP: 1
+      HOMEBREW_NO_ENV_HINTS: 1
     steps:
       - uses: actions/checkout@v4
 
@@ -79,25 +104,50 @@ jobs:
           path: source
           fetch-depth: 0
 
-      # The formulae of the series: for the system PHP and for the thread-safe PHP, each the extension supports
+      # build.sh updates Homebrew and installs its series' PHPs when run alone; here both happen
+      # once, and BREW_UPDATED tells each build.sh so. Not linked, as build.sh installs them.
+      - name: Update Homebrew and install the PHP of every series
+        run: |
+          brew update --quiet
+          echo "BREW_UPDATED=1" >> "$GITHUB_ENV"
+          brew tap shivammathur/php
+          brew trust --tap shivammathur/php
+          brew install --skip-link $(awk '{ print $2, $3 }' php-series)
+
+      # The formulae of each series: for the system PHP and for the thread-safe PHP, each the extension supports
       - name: Build, bottle and install from the bottles
         env:
           EXTENSION_SOURCE: ${{ github.workspace }}/source
           EXTENSION_REPOSITORY: ${{ needs.plan.outputs.repository }}
-        run: ./extensions/build.sh "$EXTENSION" "${{ matrix.series }}"
+        run: |
+          for series in $SERIES; do
+            echo "::group::PHP $series"
+            ./extensions/build.sh "$EXTENSION" "$series"
+            echo "::endgroup::"
+          done
 
       - name: Select Lavapipe for headless Vulkan tests
         if: env.EXTENSION == 'vulkan'
         run: bash source/scripts/ci-lavapipe.sh
 
       - name: Run the extension's suite on each PHP
-        run: ./extensions/test.sh "$GITHUB_WORKSPACE/source" "${{ matrix.series }}"
+        run: |
+          for series in $SERIES; do
+            echo "::group::PHP $series"
+            ./extensions/test.sh "$GITHUB_WORKSPACE/source" "$series"
+            echo "::endgroup::"
+          done
 
       - uses: actions/upload-artifact@v4
         with:
-          name: bottles-${{ matrix.release.name }}-${{ matrix.series }}
+          name: bottles-${{ matrix.release.name }}
           path: dist/
           if-no-files-found: error
+
+      # The runner is kept between jobs: the next one finds the tap as users have it.
+      - name: Give Homebrew its own tap back
+        if: ${{ always() }}
+        run: bash repo/tap-checkout.sh restore
 
   publish:
     needs: [plan, build]

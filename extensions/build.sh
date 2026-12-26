@@ -28,11 +28,17 @@ read -r SYSTEM_PHP ZTS_PHP < <(awk -v series="$PHP_SERIES" '$1 == series { print
     || { echo "$PHP_SERIES is not listed in $ROOT/php-series" >&2; exit 1; }
 
 # A runner image can carry a Homebrew older than the tap's formulae, which use newer bottle DSL.
-# Updated before this checkout is tapped, so the update leaves the checkout alone.
-brew update --quiet
+# Updated before this checkout is tapped, so the update leaves the checkout alone. A job that builds
+# several series updates once itself and says so with BREW_UPDATED.
+[ -n "${BREW_UPDATED:-}" ] || brew update --quiet
 
-# Homebrew bottles a formula only from a tap it knows: this checkout is that tap
+# Homebrew bottles a formula only from a tap it knows: this checkout is that tap. In a workflow the
+# runner may already have the published tap installed; it is set aside here and put back by the
+# workflow's last step (repo/tap-checkout.sh).
 TAP_DIR="$(brew --repository "$TAP")"
+if [ "${GITHUB_ACTIONS:-}" = true ]; then
+    bash "$ROOT/repo/tap-checkout.sh" use "$TAP"
+fi
 if [ ! -e "$TAP_DIR" ]; then
     mkdir -p "$(dirname "$TAP_DIR")"
     ln -s "$ROOT" "$TAP_DIR"
@@ -81,7 +87,7 @@ mkdir -p "$OUT/Formula" "$TAP_DIR/Formula"
 # can resolve the extension. Only one PHP job per OS uploads the library.
 if [ "$EXTENSION" = yuv ]; then
     major="$(sw_vers -productVersion | cut -d. -f1)"
-    os="$(awk -v suffix="macos-$major" '$2 ~ (suffix "$") {print $1}' "$ROOT/releases")"
+    os="$(awk -v major="$major" '$3 == major { print $1 }' "$ROOT/releases")"
     if grep -q "arm64_${os}:" "$ROOT/Formula/libyuv.rb"; then
         brew install --force-bottle "$TAP/libyuv"
     else

@@ -67,11 +67,18 @@ jobs:
             brew test "php-io-extensions/tap/$formula"
           done
 
-      # Written again on every publish: a set appears once every extension it lists is in the tap
-      - name: Write and install the sets
+      # Written again on every publish: a set appears once every extension it lists is in the tap.
+      # A set formula names its extensions and its own file, nothing of their versions, so one that
+      # comes out as the tap already has it is the set that was installed and tested when it was
+      # published. Only a new or changed one is installed here.
+      - name: Write the sets and install the ones that changed
         run: |
           ./repo/sets.sh > sets-written
           for formula in $(cat sets-written); do
+            if git ls-files --error-unmatch "Formula/$formula.rb" > /dev/null 2>&1 && git diff --quiet -- "Formula/$formula.rb"; then
+              echo "$formula is unchanged"
+              continue
+            fi
             if brew list --formula --versions "$formula" > /dev/null 2>&1; then
               brew uninstall "$formula"
             fi
@@ -92,3 +99,8 @@ jobs:
           # A commit pushed by hand during this job goes under this one
           git pull --rebase origin main
           git push origin HEAD:main
+
+      # The runner is kept between jobs: the next one finds the tap as users have it.
+      - name: Give Homebrew its own tap back
+        if: ${{ always() }}
+        run: bash repo/tap-checkout.sh restore

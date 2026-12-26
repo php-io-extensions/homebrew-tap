@@ -163,8 +163,8 @@ rm "$(brew --prefix)/etc/php/8.4/conf.d/"*-kqueue.ini
 ## How a bottle gets here
 
 1. A version tag is pushed in an extension's repository, which asks this tap to build that tag.
-2. One build runs per macOS release and PHP series: six with two releases and three series.
-3. Each build writes the two formulae of its series from the extension's own files and compiles both, against Homebrew's PHP and against the thread-safe PHP.
+2. One build runs on the oldest macOS release listed, and builds every PHP series in turn, updating Homebrew and installing the PHPs once for all three. An extension that asks for per-release bottles gets one such build on each release.
+3. For each series the build writes its two formulae from the extension's own files and compiles both, against Homebrew's PHP and against the thread-safe PHP.
 4. Each compiled formula is packed into a bottle and removed. It is then installed from the bottle, the way a user gets it. PHP has to report the extension loaded through the `.ini` the formula wrote, and then the extension's own suite has to pass on each PHP it supports.
 5. Only if every build passed, the bottles are uploaded as assets of a release in this repository, each formula is installed once more from the uploaded bottle, and the formulae are pushed with the bottles' checksums in them.
 
@@ -237,7 +237,13 @@ gh workflow run extension.yml -R php-io-extensions/homebrew-tap -f extension=mul
 gh workflow run extension.yml -R php-io-extensions/homebrew-tap -f extension=multicurl -f ref=v0.12.0 -f releases=tahoe
 ```
 
-`releases` narrows the run to the macOS releases named. Left out, every release is built. A narrowed run of a version that is already published adds its bottles to the ones the formula has.
+`releases` names the macOS releases to build. Left out, the extension decides: it is built once, on the oldest release listed, and that bottle serves every release, because a newer macOS installs a bottle built on an older one. An extension that binds what only a newer SDK has is built on every release instead; it says so in its `composer.json`:
+
+```json
+"extra": { "venusian": { "system": { "brew": { "bottles": "per-release" } } } }
+```
+
+A run of a version that is already published adds its bottles to the ones the formula has.
 
 A bottle built again replaces the uploaded file of the same name. Its version has not changed, so a Mac that already installed it is not offered the new build. Releasing a fix means a new version of the extension.
 
@@ -247,7 +253,8 @@ A bottle built again replaces the uploaded file of the same name. Its version ha
 
 | Path | What it is |
 |---|---|
-| [`releases`](releases) | One line per macOS release: its name, the GitHub runner it is built on |
+| [`releases`](releases) | One line per macOS release, oldest first: its name as Homebrew's bottle tag spells it (`golden_gate`), the label of the runner it is built on, and its macOS number |
+| [`repo/tap-checkout.sh`](repo/tap-checkout.sh) | Makes a checkout the tap Homebrew knows for the length of a job, and puts a runner's own copy of the tap back afterwards |
 | [`php-series`](php-series) | One line per PHP series: series, the formula of Homebrew's PHP, the formula of the thread-safe PHP |
 | `Abstract/php-io-extension.rb` | What every formula shares: the build, the `.ini`, the test |
 | `Formula/` | The published formulae. Written by the workflows, never by hand |
@@ -293,7 +300,7 @@ Then run every extension through `extension.yml` once more, which builds it for 
 
 ### Adding a macOS release
 
-Add a line at the end of [`releases`](releases) with the runner GitHub offers for it. The list goes from the oldest macOS to the newest: the publish job runs on the newest one built, because a newer macOS installs an older bottle and never the reverse. Then build each extension for it, naming the new release so the published bottles are left alone:
+Add a line at the end of [`releases`](releases) with the label of a runner on that macOS and its macOS number. The runner's user has to own the Homebrew in `/opt/homebrew`: a build installs and removes formulae there. The list goes from the oldest macOS to the newest: the publish job runs on the newest one built, because a newer macOS installs an older bottle and never the reverse. Then build each extension for it, naming the new release so the published bottles are left alone:
 
 ```bash
 gh workflow run extension.yml -R php-io-extensions/homebrew-tap -f extension=kqueue -f ref=v0.12.0 -f releases=tahoe

@@ -1,2 +1,3 @@
-sequoia blacksmith-6vcpu-macos-15
-tahoe   blacksmith-6vcpu-macos-26
+sequoia     home-sequoia     15
+tahoe       home-tahoe       26
+golden_gate home-goldengate  27
