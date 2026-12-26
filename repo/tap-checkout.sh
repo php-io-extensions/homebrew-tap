@@ -15,7 +15,8 @@ TAP="${2:-php-io-extensions/tap}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT="$(cd "$HERE/.." && pwd -P)"
 TAP_DIR="$(brew --repository "$TAP")"
-SET_ASIDE="$TAP_DIR.published"
+# Outside Homebrew's Taps folder: anything in there is a tap to Homebrew, which then warns about it.
+SET_ASIDE="$HOME/Library/Caches/${TAP//\//-}.published"
 
 case "$ACTION" in
     use)
@@ -23,6 +24,7 @@ case "$ACTION" in
             rm "$TAP_DIR"
         elif [ -e "$TAP_DIR" ]; then
             [ ! -e "$SET_ASIDE" ] || { echo "$SET_ASIDE is still there from a build that did not finish: move it back to $TAP_DIR or remove it" >&2; exit 1; }
+            mkdir -p "$(dirname "$SET_ASIDE")"
             mv "$TAP_DIR" "$SET_ASIDE"
         fi
         mkdir -p "$(dirname "$TAP_DIR")"
