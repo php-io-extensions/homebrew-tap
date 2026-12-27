@@ -10,16 +10,16 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php84Appkit < PhpIoExtension
   desc "1:1 PHP bindings of AppKit and the CoreFoundation run loop it runs on, as classes named after their native counterparts, for PHP 8.4"
   homepage "https://github.com/php-io-extensions/appkit"
-  url "https://github.com/php-io-extensions/appkit/archive/ea5e3b7f37816c1aabd2dfe172d24a3efdf39ebc.tar.gz"
-  version "0.12.2"
-  sha256 "dc50139dc092924178b56bf9c178ad1d50eefc86864cc5213de2a857805052a8"
+  url "https://github.com/php-io-extensions/appkit/archive/89481a10b21e6e3f714883b95f57c594dc5d073f.tar.gz"
+  version "0.12.3"
+  sha256 "c882790cfa4f5ff166211aa1139ba340fdff5a9e94cbebf271bc1e66ac0cb2ce"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/appkit-0.12.2"
-    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "c7185feb78b95cefd85bb9e3c2344dbbb4fef0a1a878b462d6aeb272a9fff6d1"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "8fffaaed2b20e3ebf7ca3bf540ec808156bebb15dcf332595b4ecb832d3779c7"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "0216dd25da716985097c212576c17f304b43f369730a6aa8a89e4c497fbd9f64"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/appkit-0.12.3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "ca6cf30abf99527cda546e9fa65ecaf4f59813a750d0d2b17155836629cb6850"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "87e6a9e3474ebfe760de6bdc7f8b8564bc3bd2b5968f75db33afae4eeef0ecf0"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "888ad4d9cc8ed21bdacd3698bc9e94ae322939f0ba2520d6a0ff7c3badd01c99"
   end
 
   php_extension "appkit", series: "8.4", php: "php@8.4", zts: false,
