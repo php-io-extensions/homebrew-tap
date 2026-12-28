@@ -10,15 +10,14 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php86Lvgl < PhpIoExtension
   desc "1:1 PHP bindings of LVGL 9.6.0, an embedded graphics library (displays with caller-owned buffers, flush callbacks and partial refresh, the software renderer's draw calls, vector graphics through its internal ThorVG, draw buffers, colors and the canvas widget), compiled into the extension, for PHP 8.6"
   homepage "https://github.com/php-io-extensions/lvgl"
-  url "https://github.com/php-io-extensions/lvgl/archive/6df2fb96464696a431bdcdd986caa99450ae7750.tar.gz"
-  version "0.12.0"
-  sha256 "3b94efc360d497a105495c9d091044eba9f296eba35cabbff962757313c5ee60"
+  url "https://github.com/php-io-extensions/lvgl/archive/4154f5fda828d4aa7a57247d3ab4e13a837ba909.tar.gz"
+  version "0.12.1"
+  sha256 "281899dd58cd66af2f16865a5c9ef777e33442b36e1662617d4df93a3136f0d4"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/lvgl-0.12.0"
-    sha256 cellar: :any, arm64_tahoe:   "e4ccef7e872245edef1e14fc0dee7fbf2c39549a697ccc62ca6be733b6cd4e16"
-    sha256 cellar: :any, arm64_sequoia: "25e9fa37f55f471ae50c1f4308ad1add21fe7523d43920f8c00c65f690218d2e"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/lvgl-0.12.1"
+    sha256 cellar: :any, arm64_sequoia: "0c98f8f654ec76cbc39384af7085a0c87e031fd1ed9629cabd2fe1ce830b9139"
   end
 
   php_extension "lvgl", series: "8.6", php: "php", zts: false,
