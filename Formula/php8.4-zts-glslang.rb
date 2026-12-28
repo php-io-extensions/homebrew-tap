@@ -10,15 +10,14 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php84ZtsGlslang < PhpIoExtension
   desc "1:1 PHP bindings of glslang's C API: GLSL and HLSL compiled to SPIR-V, for PHP 8.4, thread safe (ZTS)"
   homepage "https://github.com/php-io-extensions/glslang"
-  url "https://github.com/php-io-extensions/glslang/archive/a554b8f2df151d05018812ad62c2b122751f67ad.tar.gz"
-  version "0.12.0"
-  sha256 "d64e97db8a6357dfdf66c29cecd6db91fb48e192e4b7a035a11a547a213fd545"
+  url "https://github.com/php-io-extensions/glslang/archive/bbdb8d786da250ff93d6622e61ef62601e9e8fd0.tar.gz"
+  version "0.12.1"
+  sha256 "1b6c4c1842a739b9feb7197e6a522452e7c7fe5a00f5af5abb7eaf1972f1943d"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/glslang-0.12.0"
-    sha256 cellar: :any, arm64_tahoe:   "15fc7f2713697dccbfe76916c6c72920fa0ebb694558b21c7821f55a387a8e9c"
-    sha256 cellar: :any, arm64_sequoia: "93e6dfc9dd56239427217fefe884bbd8e67cefdcad04e804b9aa12494eb15511"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/glslang-0.12.1"
+    sha256 cellar: :any, arm64_sequoia: "42a04916e7b05cea0df1db97fd6313fbd515b49cace16d0a6d409e067ba746c0"
   end
 
   php_extension "glslang", series: "8.4", php: "shivammathur/php/php@8.4-zts", zts: true,
