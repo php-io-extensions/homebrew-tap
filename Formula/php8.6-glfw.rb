@@ -10,15 +10,14 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php86Glfw < PhpIoExtension
   desc "1:1 PHP bindings of GLFW 3.4 for staged windows: monitors and video modes, windows, hints, attributes and callbacks, events, contexts, Vulkan surfaces and native handles, for PHP 8.6"
   homepage "https://github.com/php-io-extensions/glfw"
-  url "https://github.com/php-io-extensions/glfw/archive/a2f412ae240aeb19dae746602af96a0680d615ee.tar.gz"
-  version "0.12.0"
-  sha256 "1ce654442e33aae8d98da6bb54cb31fb7c14d1859023d873fedf712569c4ced9"
+  url "https://github.com/php-io-extensions/glfw/archive/2c5a7320f586a97e74ed103c320d1b42ad2db453.tar.gz"
+  version "0.12.1"
+  sha256 "efa14f97ccaf71e60cf6b4a936b43919095393afcb613cd735a787edceebe5ed"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/glfw-0.12.0"
-    sha256 cellar: :any, arm64_tahoe:   "08347b1768831a764a8578e3dc539ecfa97b535a5951381d62af211b5e90eb3e"
-    sha256 cellar: :any, arm64_sequoia: "e1dc3c719f3c82d9c1f9fb71e3bf5e3f1ea0ef99b40c6634bd5d9c1d0ea84e00"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/glfw-0.12.1"
+    sha256 cellar: :any, arm64_sequoia: "4f3756595d145c40d7e50d67d93f4c01cd656d2bb2a9433fd10f499a66ab6ea5"
   end
 
   php_extension "glfw", series: "8.6", php: "php", zts: false,
