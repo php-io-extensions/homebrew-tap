@@ -10,16 +10,16 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php86ZtsMetal < PhpIoExtension
   desc "1:1 PHP bindings of Metal and CAMetalLayer, as classes named after their native counterparts, for PHP 8.6, thread safe (ZTS)"
   homepage "https://github.com/php-io-extensions/metal"
-  url "https://github.com/php-io-extensions/metal/archive/addfda2d6d162e7997cbd2be90385d219b939386.tar.gz"
-  version "0.12.2"
-  sha256 "6f74b5ba4e8a3f045d00815fa309ead782ab303f808d1c7112570de588bae6a6"
+  url "https://github.com/php-io-extensions/metal/archive/8e4f376ef4a3953a38781abc428aa4874cdccec8.tar.gz"
+  version "0.12.3"
+  sha256 "fb3db9f3824a2222393d8c4375cc9e94081f86254ad90bbf9512a8935c64ca39"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/metal-0.12.2"
-    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "1a5d450cc69b4fb004a5cb950e01e8040dfb1ea74a20fbd0520d423120d066b7"
-    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "e1b195088159b6c6e127d51a4a7643329aa85625bf68c17eeac8c6810b309eca"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "39b791e9b9159b24c06279112715e66f0353c8fc5a070afa83877761f5d72d8f"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/metal-0.12.3"
+    sha256 cellar: :any_skip_relocation, arm64_golden_gate: "9bece080bf5bbb58bf01738803e20ae1e1cbbdaf74967f40048edcdc01acb9d4"
+    sha256 cellar: :any_skip_relocation, arm64_tahoe:       "6e5856dcc3d43c994daef728d54b06c17ca212b4cf0a189bb5965c305b061f1d"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia:     "ed2d8f9912390fca64b02024457cc8267a66a815a22942fe97139ca1277e922e"
   end
 
   php_extension "metal", series: "8.6", php: "shivammathur/php/php@8.6-zts", zts: true,
