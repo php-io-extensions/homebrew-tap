@@ -10,14 +10,14 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php84Box3d < PhpIoExtension
   desc "1:1 PHP bindings of Box3D main (0.2.0), with the library compiled into the extension, for PHP 8.4"
   homepage "https://github.com/php-io-extensions/box3d"
-  url "https://github.com/php-io-extensions/box3d/archive/419e9a585e95b130775ea345e5af06039a340818.tar.gz"
-  version "0.12.0"
-  sha256 "8a7368b628e599aeb2f02c706644ab0bb6986188fc4818e1531ed8f870fe48a6"
+  url "https://github.com/php-io-extensions/box3d/archive/7b6b966eb008d75c229561eb681e6ef06e591843.tar.gz"
+  version "0.12.1"
+  sha256 "8b6c15fbdf90143d5997bc7fe5a6b92acec380ee08193e5eb185a05bbb9a996d"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/box3d-0.12.0"
-    sha256 cellar: :any_skip_relocation, arm64_sequoia: "af749f74f1f928fcd8cbb13551d59215a41397d2278690396ce9da03942a4dbb"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/box3d-0.12.1"
+    sha256 cellar: :any_skip_relocation, arm64_sequoia: "44e350b9a33e4f856a0c34b18cdc93ae143c0ef6b5fe4a131495688467159e87"
   end
 
   php_extension "box3d", series: "8.4", php: "php@8.4", zts: false,
