@@ -10,15 +10,14 @@ require File.exist?(abstract) ? abstract : Tap.fetch("php-io-extensions/tap").pa
 class Php86ZtsVulkan < PhpIoExtension
   desc "1:1 PHP bindings of Vulkan: devices, memory, pipelines, commands, swapchains and the Linux dmabuf export, for PHP 8.6, thread safe (ZTS)"
   homepage "https://github.com/php-io-extensions/vulkan"
-  url "https://github.com/php-io-extensions/vulkan/archive/c49aa4e8d1c23f67f7f59af3f1c043ee3712bf54.tar.gz"
-  version "0.12.0"
-  sha256 "0d1a3f2d86592f580c13f4927f1460048e77bf5191020ea719f7f1ad69b2cdb0"
+  url "https://github.com/php-io-extensions/vulkan/archive/3b05e41d2c74bd03180e97911e4210142de7f8b1.tar.gz"
+  version "0.12.1"
+  sha256 "b728f7e96ccc050cf859e55f4dcdd011cca66970239b338491dcf8d84674c7d7"
   license "MIT"
 
   bottle do
-    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/vulkan-0.12.0"
-    sha256 cellar: :any, arm64_tahoe:   "4ea565cfaff6558b4e5bd443fe84351d617691f74f62d21d2a65a3d85976639a"
-    sha256 cellar: :any, arm64_sequoia: "3a2a27568d8bc18185f4e00cce79730eaca6bce8a4135851ea4ee20c200d5c2a"
+    root_url "https://github.com/php-io-extensions/homebrew-tap/releases/download/vulkan-0.12.1"
+    sha256 arm64_sequoia: "2c087fbcd6e4d94373287b1fb2960108d50679e69a43ce2b582e67157e25d453"
   end
 
   php_extension "vulkan", series: "8.6", php: "shivammathur/php/php@8.6-zts", zts: true,
